@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    PROTOTYPE ONLY. Builds the Microsoft.Data.Sqlite.Core v10.0.12 sources from ../efcore-sqlite (sparse clone
+    of dotnet/efcore at tag v10.0.12, branch proto/span-commandtext) as an assembly with the real name, so
+    linq2db's provider detection loads it in place of the NuGet package. The changes to the sources are
+    visible with `git -C ../efcore-sqlite diff`.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Microsoft.Data.Sqlite</AssemblyName>
+    <RootNamespace>Microsoft.Data.Sqlite</RootNamespace>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
+    <NoWarn>$(NoWarn);CS1591;CS8632</NoWarn>
+    <IsPackable>false</IsPackable>
+    <!-- efcore's .editorconfig (pulled in by the sparse clone) escalates analyzer rules to errors; the upstream
+         build configures them differently. Not relevant to a perf prototype. -->
+    <RunAnalyzers>false</RunAnalyzers>
+    <SourceRoot>..\efcore-sqlite\src\Microsoft.Data.Sqlite.Core\</SourceRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(SourceRoot)**\*.cs" Exclude="$(SourceRoot)Properties\InternalsVisibleTo.cs" />
+    <EmbeddedResource Include="$(SourceRoot)Properties\Resources.resx"
+                      LogicalName="Microsoft.Data.Sqlite.Properties.Resources.resources" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SQLitePCLRaw.core" Version="2.1.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CommandTextShim\CommandTextShim.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,561 @@
+diff --git a/Directory.Build.props b/Directory.Build.props
+index 3939a65..b0f4da5 100644
+--- a/Directory.Build.props
++++ b/Directory.Build.props
+@@ -3,6 +3,9 @@
+     <VersionPrefix>10.0.3</VersionPrefix>
+     <LangVersion>latest</LangVersion>
+     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
++    <!-- PROTOTYPE ONLY: v10.0.3 pins build-time-only packages (Scriban in the source generator, SourceLink's Git tasks)
++         that NuGet audit now flags. Keep the warnings visible but don't fail the local build on them. -->
++    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1902;NU1903;NU1904</WarningsNotAsErrors>
+     <Nullable>enable</Nullable>
+     <AnalysisLevel>latest</AnalysisLevel>
+     <SuppressNETCoreSdkPreviewMessage>true</SuppressNETCoreSdkPreviewMessage>
+diff --git a/src/Npgsql/Internal/NpgsqlConnector.FrontendMessages.cs b/src/Npgsql/Internal/NpgsqlConnector.FrontendMessages.cs
+index b801b11..a0aeb37 100644
+--- a/src/Npgsql/Internal/NpgsqlConnector.FrontendMessages.cs
++++ b/src/Npgsql/Internal/NpgsqlConnector.FrontendMessages.cs
+@@ -105,14 +105,18 @@ static void Write(NpgsqlWriteBuffer writeBuffer, int maxRows)
+         }
+     }
+ 
+-    internal async Task WriteParse(string sql, byte[] asciiName, List<NpgsqlParameter> inputParameters, bool async, CancellationToken cancellationToken = default)
++    internal Task WriteParse(string sql, byte[] asciiName, List<NpgsqlParameter> inputParameters, bool async, CancellationToken cancellationToken = default)
++        => WriteParse(sql.AsMemory(), asciiName, inputParameters, async, cancellationToken);
++
++    // PROTOTYPE: takes memory so the SQL can come from a pooled buffer rather than a string.
++    internal async Task WriteParse(ReadOnlyMemory<char> sql, byte[] asciiName, List<NpgsqlParameter> inputParameters, bool async, CancellationToken cancellationToken = default)
+     {
+         NpgsqlWriteBuffer.AssertASCIIOnly(asciiName);
+ 
+         int queryByteLen;
+         try
+         {
+-            queryByteLen = TextEncoding.GetByteCount(sql);
++            queryByteLen = TextEncoding.GetByteCount(sql.Span);
+         }
+         catch (Exception e)
+         {
+diff --git a/src/Npgsql/Internal/NpgsqlWriteBuffer.cs b/src/Npgsql/Internal/NpgsqlWriteBuffer.cs
+index ea0b4b2..f658564 100644
+--- a/src/Npgsql/Internal/NpgsqlWriteBuffer.cs
++++ b/src/Npgsql/Internal/NpgsqlWriteBuffer.cs
+@@ -375,6 +375,50 @@ public void WriteString(string s)
+         WritePosition += TextEncoding.GetBytes(s, 0, s.Length, Buffer, WritePosition);
+     }
+ 
++    // PROTOTYPE: memory/span counterparts of WriteString(string, ...) for SQL that doesn't live in a string.
++    public Task WriteString(ReadOnlyMemory<char> s, int byteLen, bool async, CancellationToken cancellationToken = default)
++    {
++        if (byteLen <= WriteSpaceLeft)
++        {
++            WriteString(s.Span);
++            return Task.CompletedTask;
++        }
++        return WriteStringLong(this, async, s, byteLen, cancellationToken);
++
++        static async Task WriteStringLong(NpgsqlWriteBuffer buffer, bool async, ReadOnlyMemory<char> s, int byteLen, CancellationToken cancellationToken)
++        {
++            Debug.Assert(byteLen > buffer.WriteSpaceLeft);
++            if (byteLen <= buffer.Size)
++            {
++                await buffer.Flush(async, cancellationToken).ConfigureAwait(false);
++                buffer.WriteString(s.Span);
++            }
++            else
++            {
++                var encoder = buffer._textEncoder;
++                encoder.Reset();
++                var data = s;
++                var minBufferSize = buffer.TextEncoding.GetMaxByteCount(1);
++
++                bool completed;
++                do
++                {
++                    if (buffer.WriteSpaceLeft < minBufferSize)
++                        await buffer.Flush(async, cancellationToken).ConfigureAwait(false);
++                    encoder.Convert(data.Span, buffer.Span, flush: true, out var charsUsed, out var bytesUsed, out completed);
++                    data = data.Slice(charsUsed);
++                    buffer.WritePosition += bytesUsed;
++                } while (!completed);
++            }
++        }
++    }
++
++    public void WriteString(ReadOnlySpan<char> s)
++    {
++        Debug.Assert(TextEncoding.GetByteCount(s) <= WriteSpaceLeft);
++        WritePosition += TextEncoding.GetBytes(s, Buffer.AsSpan(WritePosition));
++    }
++
+     public void WriteBytes(ReadOnlySpan<byte> buf)
+     {
+         Debug.Assert(buf.Length <= WriteSpaceLeft);
+diff --git a/src/Npgsql/Npgsql.csproj b/src/Npgsql/Npgsql.csproj
+index 01aaa50..3097410 100644
+--- a/src/Npgsql/Npgsql.csproj
++++ b/src/Npgsql/Npgsql.csproj
+@@ -5,7 +5,8 @@
+     <Description>Npgsql is the open source .NET data provider for PostgreSQL.</Description>
+     <PackageTags>npgsql;postgresql;postgres;ado;ado.net;database;sql</PackageTags>
+     <PackageReadmeFile>README.md</PackageReadmeFile>
+-    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
++    <!-- PROTOTYPE ONLY: single TFM (the CommandTextShim is net10.0) -->
++    <TargetFrameworks>net10.0</TargetFrameworks>
+     <NoWarn>$(NoWarn);CA2017</NoWarn>
+     <NoWarn>$(NoWarn);NPG9001</NoWarn> <!-- Converter-related APIs are experimental -->
+     <NoWarn>$(NoWarn);NPG9002</NoWarn> <!-- DatabaseInfo-related APIs are experimental -->
+@@ -22,6 +23,8 @@
+ 
+   <ItemGroup>
+     <ProjectReference Include="../Npgsql.SourceGenerators/Npgsql.SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
++    <!-- PROTOTYPE ONLY: stand-in for the proposed DbCommand.SetCommandText(ReadOnlySpan<char>) API -->
++    <ProjectReference Include="../../../CommandTextShim/CommandTextShim.csproj" />
+   </ItemGroup>
+ 
+   <ItemGroup>
+diff --git a/src/Npgsql/NpgsqlBatchCommand.cs b/src/Npgsql/NpgsqlBatchCommand.cs
+index 2812fdb..33e5bb9 100644
+--- a/src/Npgsql/NpgsqlBatchCommand.cs
++++ b/src/Npgsql/NpgsqlBatchCommand.cs
+@@ -123,7 +123,40 @@ public override int RecordsAffected
+     /// The SQL as it will be sent to PostgreSQL, after any rewriting performed by Npgsql (e.g. named to positional parameter
+     /// placeholders).
+     /// </summary>
+-    internal string? FinalCommandText { get; set; }
++    internal string? FinalCommandText
++    {
++        // PROTOTYPE: may be backed by memory (a slice of the owning command's pooled text buffer) instead of a string,
++        // in which case the string is only built if something reads it (logging, auto-prepare lookups, ...).
++        get => _finalCommandText ??= _finalCommandTextMemory.IsEmpty ? null : new string(_finalCommandTextMemory.Span);
++        set
++        {
++            _finalCommandText = value;
++            _finalCommandTextMemory = default;
++        }
++    }
++
++    string? _finalCommandText;
++    ReadOnlyMemory<char> _finalCommandTextMemory;
++
++    /// <summary>PROTOTYPE: the final SQL without forcing a string.</summary>
++    internal ReadOnlyMemory<char> FinalCommandTextMemory
++        => _finalCommandText is not null ? _finalCommandText.AsMemory() : _finalCommandTextMemory;
++
++    internal bool HasFinalCommandText => _finalCommandText is not null || !_finalCommandTextMemory.IsEmpty;
++
++    /// <summary>PROTOTYPE: sets the final SQL from memory that stays valid until the owning command's text changes.</summary>
++    internal void SetFinalCommandText(ReadOnlyMemory<char> text)
++    {
++        _finalCommandText = null;
++        _finalCommandTextMemory = text;
++    }
++
++    /// <summary>PROTOTYPE: drops a memory-backed final SQL (its buffer is about to be returned to the pool).</summary>
++    internal void ClearFinalCommandTextMemory()
++    {
++        if (_finalCommandText is null)
++            _finalCommandTextMemory = default;
++    }
+ 
+     /// <summary>
+     /// The list of parameters, ordered positionally, as it will be sent to PostgreSQL.
+diff --git a/src/Npgsql/NpgsqlCommand.cs b/src/Npgsql/NpgsqlCommand.cs
+index 8ddbb2e..4e99ac0 100644
+--- a/src/Npgsql/NpgsqlCommand.cs
++++ b/src/Npgsql/NpgsqlCommand.cs
+@@ -27,7 +27,7 @@ namespace Npgsql;
+ /// </summary>
+ // ReSharper disable once RedundantNameQualifier
+ [System.ComponentModel.DesignerCategory("")]
+-public class NpgsqlCommand : DbCommand, ICloneable, IComponent
++public class NpgsqlCommand : DbCommand, ICloneable, IComponent, System.Data.Common.Proto.ISpanCommandText
+ {
+     #region Fields
+ 
+@@ -42,7 +42,11 @@ public class NpgsqlCommand : DbCommand, ICloneable, IComponent
+     /// </summary>
+     NpgsqlConnector? _connectorPreparedOn;
+ 
+-    string _commandText;
++    // PROTOTYPE: null when the text was set via SetCommandText(span) and nobody has read CommandText since; the
++    // text then lives in _commandTextBuffer (rented from ArrayPool<char>, owned by this command).
++    string? _commandText;
++    char[]? _commandTextBuffer;
++    int _commandTextLength;
+     CommandBehavior _behavior;
+     int? _timeout;
+     internal NpgsqlParameterCollection? _parameters;
+@@ -178,24 +182,16 @@ internal static NpgsqlCommand CreateCachedCommand(NpgsqlConnection connection)
+     [Category("Data")]
+     public override string CommandText
+     {
+-        get => _commandText;
++        get => _commandText ??= _commandTextBuffer is null ? string.Empty : new string(_commandTextBuffer, 0, _commandTextLength);
+         set
+         {
+             Debug.Assert(WrappingBatch is null);
+ 
+-            switch (State)
+-            {
+-                case CommandState.Idle:
+-                    break;
+-                case CommandState.Disposed:
+-                    ThrowHelper.ThrowObjectDisposedException(typeof(NpgsqlCommand).FullName);
+-                    break;
+-                case CommandState.InProgress:
+-                default:
+-                    ThrowHelper.ThrowInvalidOperationException("An open data reader exists for this command.");
+-                    break;
+-            }
++            ThrowIfNotIdleForTextChange();
+ 
++            // The old text is being replaced, so it's never turned into a string. The pooled buffer (if any) is kept for
++            // the next SetCommandText; only batch commands pointing into it are cleared.
++            ClearMemoryBackedFinalCommandTexts();
+             _commandText = value ?? string.Empty;
+ 
+             ResetPreparation();
+@@ -203,6 +199,79 @@ public override string CommandText
+         }
+     }
+ 
++    /// <summary>
++    /// PROTOTYPE of the proposed <c>DbCommand.SetCommandText(ReadOnlySpan&lt;char&gt;)</c>. Copies the text into a buffer
++    /// rented from <see cref="System.Buffers.ArrayPool{T}"/> and owned by the command, so the caller may reuse its memory as
++    /// soon as this returns. No <see cref="string"/> is created unless <see cref="CommandText"/> is read. Npgsql keeps the
++    /// text as UTF-16 (rather than encoding at set time) because the SQL parser works on chars and the UTF-8 encoding
++    /// happens straight into the write buffer at send time.
++    /// </summary>
++    public void SetCommandText(ReadOnlySpan<char> commandText)
++    {
++        Debug.Assert(WrappingBatch is null);
++
++        ThrowIfNotIdleForTextChange();
++
++        var buffer = _commandTextBuffer;
++        if (buffer is null || buffer.Length < commandText.Length)
++        {
++            ReleaseCommandTextBuffer();
++            buffer = _commandTextBuffer = System.Buffers.ArrayPool<char>.Shared.Rent(Math.Max(commandText.Length, 1));
++        }
++        else
++        {
++            // Reusing our own buffer: drop batch commands that still point into it.
++            ClearMemoryBackedFinalCommandTexts();
++        }
++
++        commandText.CopyTo(buffer);
++        _commandTextLength = commandText.Length;
++        _commandText = null;
++
++        ResetPreparation();
++    }
++
++    /// <summary>PROTOTYPE: the command text without forcing a string.</summary>
++    internal ReadOnlyMemory<char> CommandTextMemory
++        => _commandText is not null
++            ? _commandText.AsMemory()
++            : _commandTextBuffer is null ? ReadOnlyMemory<char>.Empty : _commandTextBuffer.AsMemory(0, _commandTextLength);
++
++    void ThrowIfNotIdleForTextChange()
++    {
++        switch (State)
++        {
++            case CommandState.Idle:
++                break;
++            case CommandState.Disposed:
++                ThrowHelper.ThrowObjectDisposedException(typeof(NpgsqlCommand).FullName);
++                break;
++            case CommandState.InProgress:
++            default:
++                ThrowHelper.ThrowInvalidOperationException("An open data reader exists for this command.");
++                break;
++        }
++    }
++
++    void ReleaseCommandTextBuffer()
++    {
++        if (_commandTextBuffer is null)
++            return;
++
++        // Callers that need the current text to stay readable set _commandText first. Never build a string here: that
++        // would cost exactly the allocation the span path avoids (a prototype bug that showed up as ~650 KB per call).
++        ClearMemoryBackedFinalCommandTexts();
++        System.Buffers.ArrayPool<char>.Shared.Return(_commandTextBuffer);
++        _commandTextBuffer = null;
++        _commandTextLength = 0;
++    }
++
++    void ClearMemoryBackedFinalCommandTexts()
++    {
++        foreach (var batchCommand in InternalBatchCommands)
++            batchCommand.ClearFinalCommandTextMemory();
++    }
++
+     string GetBatchFullCommandText()
+     {
+         Debug.Assert(WrappingBatch is not null);
+@@ -893,10 +962,10 @@ async Task Unprepare(bool async, CancellationToken cancellationToken = default)
+     internal void ProcessRawQuery(SqlQueryParser? parser, bool standardConformingStrings, NpgsqlBatchCommand? batchCommand)
+     {
+         var (commandText, commandType, parameters) = batchCommand is null
+-            ? (CommandText, CommandType, _parameters)
+-            : (batchCommand.CommandText, batchCommand.CommandType, batchCommand._parameters);
++            ? (CommandTextMemory, CommandType, _parameters)
++            : (batchCommand.CommandText.AsMemory(), batchCommand.CommandType, batchCommand._parameters);
+ 
+-        if (string.IsNullOrEmpty(commandText))
++        if (commandText.IsEmpty)
+             ThrowHelper.ThrowInvalidOperationException("CommandText property has not been initialized");
+ 
+         switch (commandType)
+@@ -911,7 +980,7 @@ internal void ProcessRawQuery(SqlQueryParser? parser, bool standardConformingStr
+                 if (batchCommand is null)
+                 {
+                     batchCommand = TruncateStatementsToOne();
+-                    batchCommand.FinalCommandText = CommandText;
++                    batchCommand.SetFinalCommandText(CommandTextMemory);
+                     if (parameters is not null)
+                     {
+                         batchCommand.PositionalParameters = parameters.InternalList;
+@@ -982,7 +1051,7 @@ internal void ProcessRawQuery(SqlQueryParser? parser, bool standardConformingStr
+         case CommandType.StoredProcedure:
+             var sqlBuilder = new StringBuilder()
+                 .Append(EnableStoredProcedureCompatMode ? "SELECT * FROM " : "CALL ")
+-                .Append(commandText)
++                .Append(commandText.Span)
+                 .Append('(');
+ 
+             var isFirstParam = true;
+@@ -1079,7 +1148,7 @@ async Task WriteExecute(NpgsqlConnector connector, bool async, bool flush, Cance
+                 batchCommand = InternalBatchCommands[i];
+                 var pStatement = batchCommand.PreparedStatement;
+ 
+-                Debug.Assert(batchCommand.FinalCommandText is not null);
++                Debug.Assert(batchCommand.HasFinalCommandText);
+ 
+                 if (pStatement == null || batchCommand.IsPreparing)
+                 {
+@@ -1090,7 +1159,7 @@ async Task WriteExecute(NpgsqlConnector connector, bool async, bool flush, Cance
+                     if (pStatement?.StatementBeingReplaced != null)
+                         await connector.WriteClose(StatementOrPortal.Statement, pStatement.StatementBeingReplaced.Name!, async, cancellationToken).ConfigureAwait(false);
+ 
+-                    await connector.WriteParse(batchCommand.FinalCommandText, batchCommand.StatementName,
++                    await connector.WriteParse(batchCommand.FinalCommandTextMemory, batchCommand.StatementName,
+                         batchCommand.CurrentParametersReadOnly, async, cancellationToken).ConfigureAwait(false);
+ 
+                     await connector.WriteBind(
+@@ -1142,7 +1211,7 @@ async Task WriteExecuteSchemaOnly(NpgsqlConnector connector, bool async, bool fl
+ 
+                 pStatement?.RefreshLastUsed();
+ 
+-                Debug.Assert(batchCommand.FinalCommandText is not null);
++                Debug.Assert(batchCommand.HasFinalCommandText);
+ 
+                 if (pStatement != null && !batchCommand.IsPreparing)
+                 {
+@@ -1155,7 +1224,7 @@ async Task WriteExecuteSchemaOnly(NpgsqlConnector connector, bool async, bool fl
+                 if (pStatement?.StatementBeingReplaced != null)
+                     await connector.WriteClose(StatementOrPortal.Statement, pStatement.StatementBeingReplaced.Name!, async, cancellationToken).ConfigureAwait(false);
+ 
+-                await connector.WriteParse(batchCommand.FinalCommandText, batchCommand.StatementName,
++                await connector.WriteParse(batchCommand.FinalCommandTextMemory, batchCommand.StatementName,
+                     batchCommand.CurrentParametersReadOnly,
+                     async, cancellationToken).ConfigureAwait(false);
+                 await connector.WriteDescribe(StatementOrPortal.Statement, batchCommand.StatementName, async, cancellationToken).ConfigureAwait(false);
+@@ -1181,7 +1250,7 @@ async Task SendDeriveParameters(NpgsqlConnector connector, bool async, Cancellat
+ 
+             var batchCommand = InternalBatchCommands[i];
+ 
+-            await connector.WriteParse(batchCommand.FinalCommandText!, [], NpgsqlBatchCommand.EmptyParameters, async, cancellationToken).ConfigureAwait(false);
++            await connector.WriteParse(batchCommand.FinalCommandTextMemory, [], NpgsqlBatchCommand.EmptyParameters, async, cancellationToken).ConfigureAwait(false);
+             await connector.WriteDescribe(StatementOrPortal.Statement, [], async, cancellationToken).ConfigureAwait(false);
+         }
+ 
+@@ -1210,7 +1279,7 @@ async Task SendPrepare(NpgsqlConnector connector, bool async, CancellationToken
+             if (statementToClose != null)
+                 await connector.WriteClose(StatementOrPortal.Statement, statementToClose.Name!, async, cancellationToken).ConfigureAwait(false);
+ 
+-            await connector.WriteParse(batchCommand.FinalCommandText!, pStatement.Name!, batchCommand.CurrentParametersReadOnly, async,
++            await connector.WriteParse(batchCommand.FinalCommandTextMemory, pStatement.Name!, batchCommand.CurrentParametersReadOnly, async,
+                 cancellationToken).ConfigureAwait(false);
+             await connector.WriteDescribe(StatementOrPortal.Statement, pStatement.Name!, async, cancellationToken).ConfigureAwait(false);
+         }
+@@ -1527,7 +1596,7 @@ internal virtual async ValueTask<NpgsqlDataReader> ExecuteReader(bool async, Com
+                             LogExecutingCompleted(connector, executing: true);
+                     }
+ 
+-                    NpgsqlEventSource.Log.CommandStart(CommandText);
++                    NpgsqlEventSource.Log.CommandStart(NpgsqlSqlEventSource.Log.IsEnabled() ? CommandText : string.Empty); // PROTOTYPE: only build the SQL string if the SQL EventSource is listening
+                     startTimestamp = connector.DataSource.MetricsReporter.ReportCommandStart();
+                     TraceCommandStart(connector.DataSource.Configuration.TracingOptions, fullyPrepared);
+                     TraceCommandEnrich(connector);
+@@ -1723,12 +1792,25 @@ protected override void Dispose(bool disposing)
+         }
+ 
+         IsCacheable = false;
++
++        // PROTOTYPE: give the pooled text buffer back. Building a string from it here would cost exactly the allocation
++        // this avoids, so a disposed command whose text was set from a span reads back as empty.
++        if (_commandTextBuffer is not null)
++        {
++            _commandText ??= string.Empty;
++            ReleaseCommandTextBuffer();
++        }
+     }
+ 
+     internal void Reset()
+     {
+         // TODO: Optimize NpgsqlParameterCollection to recycle NpgsqlParameter instances as well
+         // TODO: Statements isn't cleared/recycled, leaving this for now, since it'll be replaced by the new batching API
++        if (_commandTextBuffer is not null)
++        {
++            _commandText = string.Empty; // skip materializing in ReleaseCommandTextBuffer
++            ReleaseCommandTextBuffer();
++        }
+         _commandText = string.Empty;
+         CommandType = CommandType.Text;
+         // Can be null if it's owned by batch
+diff --git a/src/Npgsql/PublicAPI.Unshipped.txt b/src/Npgsql/PublicAPI.Unshipped.txt
+index 3f09fdd..e721170 100644
+--- a/src/Npgsql/PublicAPI.Unshipped.txt
++++ b/src/Npgsql/PublicAPI.Unshipped.txt
+@@ -138,3 +138,4 @@ NpgsqlTypes.NpgsqlTid.Deconstruct(out uint blockNumber, out ushort offsetNumber)
+ *REMOVED*Npgsql.NpgsqlConnection.BeginTextImport(string! copyFromCommand) -> System.IO.TextWriter!
+ *REMOVED*Npgsql.NpgsqlConnection.BeginTextImportAsync(string! copyFromCommand, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IO.TextWriter!>!
+ *REMOVED*Npgsql.NpgsqlDataReader.GetColumnSchemaAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.ObjectModel.ReadOnlyCollection<Npgsql.Schema.NpgsqlDbColumn!>!>!
++Npgsql.NpgsqlCommand.SetCommandText(System.ReadOnlySpan<char> commandText) -> void
+diff --git a/src/Npgsql/SqlQueryParser.cs b/src/Npgsql/SqlQueryParser.cs
+index c037a51..cf88338 100644
+--- a/src/Npgsql/SqlQueryParser.cs
++++ b/src/Npgsql/SqlQueryParser.cs
+@@ -62,7 +62,7 @@ sealed class SqlQueryParser
+         bool standardConformingStrings = true,
+         bool deriveParameters = false)
+     {
+-        string sql;
++        ReadOnlyMemory<char> sqlMemory;
+         NpgsqlParameterCollection parameters;
+         List<NpgsqlBatchCommand>? batchCommands;
+ 
+@@ -71,7 +71,7 @@ sealed class SqlQueryParser
+         {
+             // Batching mode. We're processing only one batch - if we encounter a semicolon (legacy batching), that's an error.
+             Debug.Assert(batchCommand is not null);
+-            sql = batchCommand.CommandText;
++            sqlMemory = batchCommand.CommandText.AsMemory();
+             parameters = batchCommand._parameters ?? EmptyParameters;
+             batchCommands = null;
+         }
+@@ -79,12 +79,15 @@ sealed class SqlQueryParser
+         {
+             // Command mode. Semicolons (legacy batching) may occur.
+             Debug.Assert(batchCommand is null);
+-            sql = command.CommandText;
++            sqlMemory = command.CommandTextMemory;
+             parameters = command._parameters ?? EmptyParameters;
+             batchCommands = command.InternalBatchCommands;
+             MoveToNextBatchCommand();
+         }
+ 
++        // PROTOTYPE: parse from memory (a string or the command's pooled buffer) instead of requiring a string.
++        var sql = sqlMemory.Span;
++
+         Debug.Assert(batchCommand is not null);
+         Debug.Assert(parameters.PlaceholderType != PlaceholderType.Positional);
+         Debug.Assert(deriveParameters == false || parameters.Count == 0);
+@@ -166,7 +169,7 @@ sealed class SqlQueryParser
+             if (IsParamNameChar(ch))
+             {
+                 if (currCharOfs - 1 > currTokenBeg)
+-                    _rewrittenSql.Append(sql, currTokenBeg, currCharOfs - 1 - currTokenBeg);
++                    _rewrittenSql.Append(sql.Slice(currTokenBeg, currCharOfs - 1 - currTokenBeg));
+                 currTokenBeg = currCharOfs++ - 1;
+                 goto NamedParam;
+             }
+@@ -182,7 +185,7 @@ sealed class SqlQueryParser
+             lastChar = ch;
+             if (currCharOfs >= end || !IsParamNameChar(ch = sql[currCharOfs]))
+             {
+-                var paramName = sql.Substring(currTokenBeg + 1, currCharOfs - (currTokenBeg + 1));
++                var paramName = sql.Slice(currTokenBeg + 1, currCharOfs - (currTokenBeg + 1)).ToString();
+ 
+                 if (!_paramIndexMap.TryGetValue(paramName, out var index))
+                 {
+@@ -198,7 +201,7 @@ sealed class SqlQueryParser
+                         {
+                             // Parameter placeholder does not match a parameter on this command.
+                             // Leave the text as it was in the SQL, it may not be a an actual placeholder
+-                            _rewrittenSql.Append(sql, currTokenBeg, currCharOfs - currTokenBeg);
++                            _rewrittenSql.Append(sql.Slice(currTokenBeg, currCharOfs - currTokenBeg));
+                             currTokenBeg = currCharOfs;
+                             if (currCharOfs >= end)
+                                 goto Finish;
+@@ -371,8 +374,8 @@ sealed class SqlQueryParser
+         goto Finish;
+ 
+         DollarQuoted:
+-        var tag = sql.AsSpan(dollarTagStart - 1, dollarTagEnd - dollarTagStart + 2);
+-        var pos = sql.AsSpan(dollarTagEnd + 1).IndexOf(tag);
++        var tag = sql.Slice(dollarTagStart - 1, dollarTagEnd - dollarTagStart + 2);
++        var pos = sql.Slice(dollarTagEnd + 1).IndexOf(tag);
+         if (pos == -1)
+         {
+             currCharOfs = end;
+@@ -452,7 +455,7 @@ sealed class SqlQueryParser
+         goto Finish;
+ 
+         SemiColon:
+-        _rewrittenSql.Append(sql, currTokenBeg, currCharOfs - currTokenBeg - 1);
++        _rewrittenSql.Append(sql.Slice(currTokenBeg, currCharOfs - currTokenBeg - 1));
+         batchCommand.FinalCommandText = _rewrittenSql.ToString();
+         while (currCharOfs < end)
+         {
+@@ -485,12 +488,20 @@ sealed class SqlQueryParser
+         return;
+ 
+         Finish:
+-        _rewrittenSql.Append(sql, currTokenBeg, end - currTokenBeg);
+         if (statementIndex is 0 && _paramIndexMap.Count is 0)
+-            // Single statement, no parameters, no rewriting necessary
+-            batchCommand.FinalCommandText = sql;
++        {
++            // Single statement, no parameters, no rewriting necessary.
++            // PROTOTYPE: the original appended the whole SQL to _rewrittenSql here and then discarded it (an O(n) copy, and the
++            // builder cached on the connector grows to the largest SQL it has ever seen). PROTO_NPGSQL_PARSE=1 skips that copy.
++            if (!System.Data.Common.Proto.ProtoSwitches.NpgsqlSkipParserCopy)
++                _rewrittenSql.Append(sql.Slice(currTokenBeg, end - currTokenBeg));
++            batchCommand.SetFinalCommandText(sqlMemory);
++        }
+         else
++        {
++            _rewrittenSql.Append(sql.Slice(currTokenBeg, end - currTokenBeg));
+             batchCommand.FinalCommandText = _rewrittenSql.ToString();
++        }
+         if (batchCommands is not null && batchCommands.Count > statementIndex + 1)
+             batchCommands.RemoveRange(statementIndex + 1, batchCommands.Count - (statementIndex + 1));
+ 
+@@ -506,12 +517,20 @@ void MoveToNextBatchCommand()
+             else
+             {
+                 batchCommand = new NpgsqlBatchCommand { _parameters = parameters };
+-                batchCommand.CommandText = sql;
++                batchCommand.CommandText = SqlAsString(sqlMemory);
+                 batchCommands.Add(batchCommand);
+             }
+         }
+     }
+ 
++    // PROTOTYPE: the batch command's CommandText (user-facing; Npgsql itself sends FinalCommandText). Reuses the original
++    // string when the memory came from one; for span-set text it stays empty rather than building the string we're avoiding.
++    static string SqlAsString(ReadOnlyMemory<char> sql)
++        => System.Runtime.InteropServices.MemoryMarshal.TryGetString(sql, out var text, out var start, out var length)
++           && start == 0 && length == text.Length
++            ? text
++            : string.Empty;
++
+     // Is ASCII letter comparison optimization https://github.com/dotnet/runtime/blob/60cfaec2e6cffeb9a006bec4b8908ffcf71ac5b4/src/libraries/System.Private.CoreLib/src/System/Char.cs#L236
+ 
+     static bool IsLetter(char ch)

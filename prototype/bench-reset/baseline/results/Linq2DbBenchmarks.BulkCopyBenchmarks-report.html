@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8' />
+<title>Linq2DbBenchmarks.BulkCopyBenchmarks-20261129-205532</title>
+
+<style type="text/css">
+	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
+	td, th { padding: 6px 13px; border: 1px solid #ddd; text-align: right; }
+	tr { background-color: #fff; border-top: 1px solid #ccc; }
+	tr:nth-child(even) { background: #f8f8f8; }
+</style>
+</head>
+<body>
+<pre><code>
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.22631.6199/23H2/2023Update/SunValley3)
+AMD Ryzen 9 7945HX with Radeon Graphics 2.50GHz, 1 CPU, 32 logical and 16 physical cores
+.NET SDK 10.0.400
+  [Host] : .NET 10.0.11 (10.0.11, 10.0.1126.37416), X64 RyuJIT x86-64-v4
+</code></pre>
+<pre><code>Job=ShortRun  Toolchain=InProcessEmitToolchain  IterationCount=3  
+LaunchCount=1  WarmupCount=3  
+</code></pre>
+
+<table>
+<thead><tr><th>Method</th><th>RowCount</th><th>MaxSqlLength</th><th>Execute</th><th>Mean </th><th>Error</th><th>StdDev</th><th>Gen0</th><th>Gen1</th><th>Gen2</th><th>Allocated</th>
+</tr>
+</thead><tbody><tr><td>Run</td><td>100</td><td>0</td><td>False</td><td>132.59 &mu;s</td><td>56.47 &mu;s</td><td>3.096 &mu;s</td><td>57.1289</td><td>57.1289</td><td>57.1289</td><td>319.04 KB</td>
+</tr><tr><td>Run</td><td>100</td><td>0</td><td>True</td><td>276.96 &mu;s</td><td>31.65 &mu;s</td><td>1.735 &mu;s</td><td>57.1289</td><td>57.1289</td><td>57.1289</td><td>362.42 KB</td>
+</tr><tr><td>Run</td><td>100</td><td>35000</td><td>False</td><td>78.43 &mu;s</td><td>34.28 &mu;s</td><td>1.879 &mu;s</td><td>17.5781</td><td>4.3945</td><td>-</td><td>288.4 KB</td>
+</tr><tr><td>Run</td><td>100</td><td>35000</td><td>True</td><td>223.51 &mu;s</td><td>30.28 &mu;s</td><td>1.660 &mu;s</td><td>20.2637</td><td>6.5918</td><td>-</td><td>332.16 KB</td>
+</tr><tr><td>Run</td><td>100</td><td>40000</td><td>False</td><td>101.14 &mu;s</td><td>50.20 &mu;s</td><td>2.752 &mu;s</td><td>30.2734</td><td>15.1367</td><td>15.1367</td><td>319.56 KB</td>
+</tr><tr><td>Run</td><td>100</td><td>40000</td><td>True</td><td>254.85 &mu;s</td><td>94.21 &mu;s</td><td>5.164 &mu;s</td><td>30.2734</td><td>15.1367</td><td>15.1367</td><td>363.33 KB</td>
+</tr><tr><td>Run</td><td>1000</td><td>0</td><td>False</td><td>935.62 &mu;s</td><td>692.67 &mu;s</td><td>37.968 &mu;s</td><td>417.9688</td><td>371.0938</td><td>337.8906</td><td>2992.14 KB</td>
+</tr><tr><td>Run</td><td>1000</td><td>0</td><td>True</td><td>2,298.09 &mu;s</td><td>669.71 &mu;s</td><td>36.709 &mu;s</td><td>574.2188</td><td>523.4375</td><td>496.0938</td><td>3412.8 KB</td>
+</tr><tr><td>Run</td><td>1000</td><td>35000</td><td>False</td><td>759.88 &mu;s</td><td>25.49 &mu;s</td><td>1.397 &mu;s</td><td>88.8672</td><td>29.2969</td><td>-</td><td>1466.77 KB</td>
+</tr><tr><td>Run</td><td>1000</td><td>35000</td><td>True</td><td>2,166.11 &mu;s</td><td>301.64 &mu;s</td><td>16.534 &mu;s</td><td>113.2813</td><td>35.1563</td><td>-</td><td>1891.2 KB</td>
+</tr><tr><td>Run</td><td>1000</td><td>40000</td><td>False</td><td>804.98 &mu;s</td><td>90.92 &mu;s</td><td>4.983 &mu;s</td><td>89.8438</td><td>43.9453</td><td>14.6484</td><td>1496.12 KB</td>
+</tr><tr><td>Run</td><td>1000</td><td>40000</td><td>True</td><td>2,160.59 &mu;s</td><td>403.10 &mu;s</td><td>22.095 &mu;s</td><td>117.1875</td><td>42.9688</td><td>11.7188</td><td>1919.71 KB</td>
+</tr></tbody></table>
+</body>
+</html>

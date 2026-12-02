@@ -1,0 +1,55 @@
+# Span `CommandText` for ADO.NET: prototype and benchmarks
+
+This is the evidence behind a proposed `DbCommand.SetCommandText(ReadOnlySpan<char>)` API (dotnet/runtime, area-System.Data). It lets callers that build SQL per execution, such as multi-row INSERT batches, `IN (…)` literal lists and VALUES-table inserts, hand the text to the provider without first creating a `string`. Large SQL strings land on the large object heap and cause Gen2 collections on every call.
+
+**Prototype only.** The forks are for measurement and aren't meant to be upstreamed as-is.
+
+## Headline results (1,000-row linq2db BulkCopy, MultipleRows with inline literals, real execution, .NET 10)
+
+| Provider | Baseline (packages) | No-API fixes | + span `CommandText` |
+|---|---|---|---|
+| SQLite in-memory, 1 statement | 3,412 KB, Gen2 496 | 1,302 KB, Gen2 195 | **464 KB (−86%), Gen2 0** |
+| SQLite on disk (WAL) | 3.56 ms, 3.33 MB, Gen2 500 | 3.35 ms, 1.27 MB, Gen2 195 | **3.29 ms, 465 KB, Gen2 0** |
+| PostgreSQL 18, async, 2 statements | 2.55 MB, Gen2 313 | 1.30 MB, Gen2 214 | **470 KB (−82%), no GCs** |
+
+Gen2 = collections per 1,000 calls. Full details, method and caveats: [prototype/RESULTS.md](prototype/RESULTS.md).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `prototype/CommandTextShim/` | `ISpanCommandText` (stand-in for the proposed virtual) and `ProtoSwitches`: environment-variable switches so one build can measure each layer. |
+| `prototype/Microsoft.Data.Sqlite.Proto/` | Builds the Microsoft.Data.Sqlite fork sources as `Microsoft.Data.Sqlite.dll`. |
+| `prototype/patches/` | Each fork's diff against its release tag. |
+| `prototype/RESULTS.md`, `prototype/README.md` | Results, per-fork implementation notes, known gaps. |
+| `prototype/bench-*/`, `prototype/trace-layers.txt` | Raw BenchmarkDotNet output and allocation traces. |
+| `bench/Linq2DbBenchmarks/` | linq2db benchmarks against the NuGet packages (Contains, BulkCopy, on-disk, PostgreSQL, StringBuilder reset options). |
+| `bench/Linq2DbBenchmarks.Proto/` | The same sources compiled against the forks. |
+| `bench/EfContainsBenchmarks/` | EF Core `.Contains` benchmarks (why EF's cost is SQL regeneration rather than the string). |
+
+## Forks (separate repositories, cloned into `prototype/`)
+
+The forks reference `prototype/CommandTextShim` by relative path, so they build inside this layout.
+
+| Path | Upstream @ tag | Branch |
+|---|---|---|
+| `prototype/linq2db` | linq2db/linq2db @ v6.5.1 | `proto/span-commandtext` |
+| `prototype/linq2db-cleanA` (optional) | linq2db/linq2db @ v6.5.1 | `proto/lazy-reset-only`: linq2db/linq2db#6567 option A alone, no switches |
+| `prototype/efcore-sqlite` | dotnet/efcore @ v10.0.12 (only `src/Microsoft.Data.Sqlite.Core` is used) | `proto/span-commandtext` |
+| `prototype/npgsql` | npgsql/npgsql @ v10.0.3 | `proto/span-commandtext` |
+
+Fork URLs: FORK_URLS_PLACEHOLDER
+
+Without the forks, apply `prototype/patches/*.patch` to the upstream tags instead.
+
+## Run
+
+```
+dotnet build bench/Linq2DbBenchmarks.Proto -c Release
+
+# Baseline: no switches. All layers:
+PROTO_SQLITE_POOL=1 PROTO_L2D_BUILDER=1 PROTO_L2D_LAZYRESET=1 PROTO_SPAN=1 \
+  dotnet bench/Linq2DbBenchmarks.Proto/bin/Release/net10.0/Linq2DbBenchmarks.Proto.dll --trace
+```
+
+`--check-exec` verifies rows and SQL. BenchmarkDotNet runs must be in-process (`-i`) for the switches to apply. PostgreSQL runs need a database, set through `ADONET_PROTO_PG` (see `prototype/README.md`).

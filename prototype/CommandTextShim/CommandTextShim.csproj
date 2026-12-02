@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    PROTOTYPE ONLY. Stands in for the proposed System.Data.Common API, which doesn't exist yet. linq2db and the
+    Microsoft.Data.Sqlite fork both reference this, which is the "shared shim interface" compat option from the
+    design notes.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>System.Data.Common.Proto</RootNamespace>
+    <!-- linq2db is strong-named, so anything it references must be too. Reuse its public key file. -->
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>..\linq2db\Build\linq2db.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+
+</Project>

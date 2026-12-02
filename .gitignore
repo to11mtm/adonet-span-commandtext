@@ -1,0 +1,19 @@
+bin/
+obj/
+BenchmarkDotNet.Artifacts/
+*.user
+.vs/
+
+# Private working notes (issue drafts, not part of the published prototype)
+drafts/
+
+# Provider/ORM forks are separate repositories (see README.md); clone them into these paths.
+prototype/linq2db/
+prototype/linq2db-cleanA/
+prototype/efcore-sqlite/
+prototype/npgsql/
+
+# Full test-run logs (~19 MB); summarized in prototype/bench-reset/TEST-SUMMARY.md
+prototype/bench-reset/tests-*.txt
+prototype/bench-reset/*.failed
+prototype/bench-reset/f?.txt

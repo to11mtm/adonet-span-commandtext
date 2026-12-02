@@ -1,0 +1,123 @@
+diff --git a/Source/LinqToDB/Internal/DataProvider/BasicBulkCopy.cs b/Source/LinqToDB/Internal/DataProvider/BasicBulkCopy.cs
+index 1666c5d..b1df2e0 100644
+--- a/Source/LinqToDB/Internal/DataProvider/BasicBulkCopy.cs
++++ b/Source/LinqToDB/Internal/DataProvider/BasicBulkCopy.cs
+@@ -386,6 +386,7 @@ protected async Task TraceActionAsync(DataConnection dataConnection, Func<string
+ 			foreach (var item in source)
+ 			{
+ 				helper.LastRowParameterIndex = helper.ParameterIndex;
++				helper.ResetIfPending();
+ 				helper.LastRowStringIndex    = helper.StringBuilder.Length;
+ 				addFunction(helper, item!, from);
+ 				var needRemove = helper.Parameters.Count > adjustedMaxParameters ||
+@@ -412,6 +413,7 @@ protected async Task TraceActionAsync(DataConnection dataConnection, Func<string
+ 
+ 					if (needRemove && !isSingle)
+ 					{
++						helper.ResetIfPending();
+ 						addFunction(helper, item!, from);
+ 					}
+ 				}
+@@ -453,6 +455,7 @@ protected async Task TraceActionAsync(DataConnection dataConnection, Func<string
+ 			foreach (var item in source)
+ 			{
+ 				helper.LastRowParameterIndex = helper.ParameterIndex;
++				helper.ResetIfPending();
+ 				helper.LastRowStringIndex    = helper.StringBuilder.Length;
+ 				addFunction(helper, item!, from);
+ 
+@@ -479,6 +482,7 @@ protected async Task TraceActionAsync(DataConnection dataConnection, Func<string
+ 
+ 					if (needRemove && !isSingle)
+ 					{
++						helper.ResetIfPending();
+ 						addFunction(helper, item!, from);
+ 					}
+ 				}
+@@ -538,6 +542,7 @@ internal static async ValueTask CloseConnectionIfNecessaryAsync(IDataContext dat
+ 			await foreach (var item in source.ConfigureAwait(false).WithCancellation(cancellationToken))
+ 			{
+ 				helper.LastRowParameterIndex = helper.ParameterIndex;
++				helper.ResetIfPending();
+ 				helper.LastRowStringIndex    = helper.StringBuilder.Length;
+ 				addFunction(helper, item!, from);
+ 
+@@ -564,6 +569,7 @@ await foreach (var item in source.ConfigureAwait(false).WithCancellation(cancell
+ 
+ 					if (needRemove && !isSingle)
+ 					{
++						helper.ResetIfPending();
+ 						addFunction(helper, item!, from);
+ 					}
+ 				}
+diff --git a/Source/LinqToDB/Internal/DataProvider/MultipleRowsHelper.cs b/Source/LinqToDB/Internal/DataProvider/MultipleRowsHelper.cs
+index 1aef40a..46f2de0 100644
+--- a/Source/LinqToDB/Internal/DataProvider/MultipleRowsHelper.cs
++++ b/Source/LinqToDB/Internal/DataProvider/MultipleRowsHelper.cs
+@@ -147,8 +147,23 @@ private void AddValueCasted(string sql, DbDataType type)
+ 			StringBuilder.Append(')');
+ 		}
+ 
++		// The reset after a batch is deferred until another row is added: shrinking a multi-chunk StringBuilder
++		// allocates a capacity-sized char[], which is wasted after the final batch.
++		bool _resetPending;
++
++		public void ResetIfPending()
++		{
++			if (_resetPending)
++			{
++				_resetPending        = false;
++				StringBuilder.Length = HeaderSize;
++			}
++		}
++
+ 		public bool Execute()
+ 		{
++			ResetIfPending(); // callers that execute without adding rows (Oracle array binding)
++
+ 			var commandSql = StringBuilder.AppendLine().ToString();
+ 			var parameters = Parameters.ToArray();
+ 
+@@ -167,13 +182,15 @@ public bool Execute()
+ 			CurrentCount          = 0;
+ 			LastRowParameterIndex = 0;
+ 			LastRowStringIndex    = HeaderSize;
+-			StringBuilder.Length  = HeaderSize;
++			_resetPending        = true;
+ 
+ 			return true;
+ 		}
+ 
+ 		internal bool ExecuteCustom(Func<DataConnection, string, DataParameter[], int> customExecute)
+ 		{
++			ResetIfPending(); // callers that execute without adding rows (Oracle array binding)
++
+ 			var commandSql = StringBuilder.AppendLine().ToString();
+ 			var parameters = Parameters.ToArray();
+ 
+@@ -192,13 +209,15 @@ internal bool ExecuteCustom(Func<DataConnection, string, DataParameter[], int> c
+ 			CurrentCount          = 0;
+ 			LastRowParameterIndex = 0;
+ 			LastRowStringIndex    = HeaderSize;
+-			StringBuilder.Length  = HeaderSize;
++			_resetPending        = true;
+ 
+ 			return true;
+ 		}
+ 
+ 		public async Task<bool> ExecuteAsync(CancellationToken cancellationToken)
+ 		{
++			ResetIfPending(); // callers that execute without adding rows (Oracle array binding)
++
+ 			await DataConnection.ExecuteAsync(StringBuilder.AppendLine().ToString(), cancellationToken, Parameters.ToArray())
+ 				.ConfigureAwait(false);
+ 
+@@ -216,7 +235,7 @@ await DataConnection.ExecuteAsync(StringBuilder.AppendLine().ToString(), cancell
+ 			CurrentCount          = 0;
+ 			LastRowParameterIndex = 0;
+ 			LastRowStringIndex    = HeaderSize;
+-			StringBuilder.Length  = HeaderSize;
++			_resetPending        = true;
+ 
+ 			return true;
+ 		}

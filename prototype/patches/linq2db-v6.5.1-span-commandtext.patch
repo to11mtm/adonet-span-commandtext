@@ -1,0 +1,530 @@
+diff --git a/Directory.Build.props b/Directory.Build.props
+index 9394bc1..6f7171d 100644
+--- a/Directory.Build.props
++++ b/Directory.Build.props
+@@ -212,7 +212,7 @@
+ 	</ItemGroup>
+ 
+ 	<PropertyGroup>
+-		<TargetFrameworks>net462;netstandard2.0;net8.0;net9.0;net10.0</TargetFrameworks>
++		<!-- PROTOTYPE ONLY: build a single TFM --><TargetFrameworks>net10.0</TargetFrameworks>
+ 	</PropertyGroup>
+ 
+ 	<PropertyGroup Condition="'$(Configuration)'=='Testing'">
+diff --git a/Source/LinqToDB/Data/CommandInfo.cs b/Source/LinqToDB/Data/CommandInfo.cs
+index 5428515..dde5f86 100644
+--- a/Source/LinqToDB/Data/CommandInfo.cs
++++ b/Source/LinqToDB/Data/CommandInfo.cs
+@@ -1467,11 +1467,21 @@ public async Task<DataReaderAsync> ExecuteReaderAsync(CancellationToken cancella
+ 			return dataReader;
+ 		}
+ 
++		/// <summary>
++		/// PROTOTYPE: when set, the command text is passed to the provider as a span (via
++		/// <see cref="System.Data.Common.Proto.ISpanCommandText"/>) instead of <see cref="CommandText"/>. The memory
++		/// only has to stay valid until <see cref="InitCommand(DataConnection)"/> returns (copy semantics).
++		/// </summary>
++		internal ReadOnlyMemory<char> ProtoCommandTextMemory;
++
+ 		private bool InitCommand(DataConnection dataConnection)
+ 		{
+ 			var hasParameters = Parameters?.Length > 0;
+ 
+-			dataConnection.InitCommand(CommandType, CommandText, Parameters, null, hasParameters);
++			if (!ProtoCommandTextMemory.IsEmpty)
++				dataConnection.InitCommandFromSpan(CommandType, ProtoCommandTextMemory.Span, Parameters, hasParameters);
++			else
++				dataConnection.InitCommand(CommandType, CommandText, Parameters, null, hasParameters);
+ 
+ 			if (hasParameters)
+ 				SetParameters(dataConnection, Parameters!);
+diff --git a/Source/LinqToDB/Data/DataConnection.cs b/Source/LinqToDB/Data/DataConnection.cs
+index 084a0a3..76f9ab4 100644
+--- a/Source/LinqToDB/Data/DataConnection.cs
++++ b/Source/LinqToDB/Data/DataConnection.cs
+@@ -963,7 +963,49 @@ internal DbCommand GetOrCreateCommand()
+ 		/// <summary>
+ 		/// Contains text of last command, sent to database using current connection.
+ 		/// </summary>
+-		public string? LastQuery { get; private set; }
++		public string? LastQuery
++		{
++			// PROTOTYPE: built lazily, so commands whose text was set from a span don't have to produce a string
++			// unless someone actually reads LastQuery.
++			get => _lastQuery ??= _lastQueryCommand?.CommandText;
++			private set
++			{
++				_lastQuery        = value;
++				_lastQueryCommand = null;
++			}
++		}
++
++		private string?    _lastQuery;
++		private DbCommand? _lastQueryCommand;
++
++		/// <summary>
++		/// PROTOTYPE: whether the provider command accepts span command text (stand-in for the proposed
++		/// <c>DbCommand.SetCommandText(ReadOnlySpan&lt;char&gt;)</c>).
++		/// </summary>
++		internal bool SupportsSpanCommandText => GetOrCreateCommand() is System.Data.Common.Proto.ISpanCommandText;
++
++		/// <summary>
++		/// PROTOTYPE counterpart of <see cref="InitCommand(CommandType, string, DataParameter[], IReadOnlyCollection{string}, bool)"/>
++		/// for span command text. No query hints (bulk copy doesn't use them).
++		/// </summary>
++		internal void InitCommandFromSpan(CommandType commandType, ReadOnlySpan<char> sql, DataParameter[]? parameters, bool withParameters)
++		{
++			CheckAndThrowOnDisposed();
++
++			var command = GetOrCreateCommand();
++
++			if (command is not System.Data.Common.Proto.ISpanCommandText spanCommand)
++			{
++				InitCommand(commandType, sql.ToString(), parameters, null, withParameters);
++				return;
++			}
++
++			// The provider hook still runs (command type, parameter clearing, provider-specific setup). It's given an
++			// empty text and the real text follows via the span API. A real implementation would add a span overload
++			// of IDataProvider.InitCommand instead.
++			_command = DataProvider.InitCommand(this, command, commandType, string.Empty, parameters, withParameters);
++			spanCommand.SetCommandText(sql);
++		}
+ 
+ 		internal void InitCommand(CommandType commandType, string sql, DataParameter[]? parameters, IReadOnlyCollection<string>? queryHints, bool withParameters)
+ 		{
+@@ -989,7 +1031,19 @@ internal void CommitCommandInit()
+ 					_command = interceptor.CommandInitialized(new (this), _command!);
+ 			}
+ 
+-			LastQuery = _command!.CommandText;
++			// PROTOTYPE: only span-capable commands are read lazily. For every other command CommandText is already a
++			// string, so reading it now is free, and some providers (System.Data.SQLite) throw if CommandText is read
++			// after the command is disposed, which the lazy read would hit (found by linq2db's BulkCopy tests).
++			if (_command is System.Data.Common.Proto.ISpanCommandText)
++			{
++				_lastQuery        = null;
++				_lastQueryCommand = _command;
++			}
++			else
++			{
++				_lastQuery        = _command!.CommandText;
++				_lastQueryCommand = null;
++			}
+ 		}
+ 
+ 		private int? _commandTimeout;
+diff --git a/Source/LinqToDB/Internal/DataProvider/BasicBulkCopy.cs b/Source/LinqToDB/Internal/DataProvider/BasicBulkCopy.cs
+index 1666c5d..d613835 100644
+--- a/Source/LinqToDB/Internal/DataProvider/BasicBulkCopy.cs
++++ b/Source/LinqToDB/Internal/DataProvider/BasicBulkCopy.cs
+@@ -372,6 +372,27 @@ protected async Task TraceActionAsync(DataConnection dataConnection, Func<string
+ 			Action<MultipleRowsHelper>                finishFunction,
+ 			int                                       maxParameters,
+ 			int                                       maxSqlLength)
++		{
++			// PROTOTYPE: sync path only; the async variants are unchanged.
++			try
++			{
++				return MultipleRowsCopyHelperCore(helper, source, from, prepFunction, addFunction, finishFunction, maxParameters, maxSqlLength);
++			}
++			finally
++			{
++				helper.ReleaseBuilder();
++			}
++		}
++
++		static BulkCopyRowsCopied MultipleRowsCopyHelperCore(
++			MultipleRowsHelper                        helper,
++			IEnumerable                               source,
++			string?                                   from,
++			Action<MultipleRowsHelper>                prepFunction,
++			Action<MultipleRowsHelper,object,string?> addFunction,
++			Action<MultipleRowsHelper>                finishFunction,
++			int                                       maxParameters,
++			int                                       maxSqlLength)
+ 		{
+ 			var adjustedMaxParameters = helper.Options.BulkCopyOptions.MaxParametersForBatch ?? maxParameters;
+ 
+@@ -386,6 +407,7 @@ protected async Task TraceActionAsync(DataConnection dataConnection, Func<string
+ 			foreach (var item in source)
+ 			{
+ 				helper.LastRowParameterIndex = helper.ParameterIndex;
++				helper.ResetIfPending();
+ 				helper.LastRowStringIndex    = helper.StringBuilder.Length;
+ 				addFunction(helper, item!, from);
+ 				var needRemove = helper.Parameters.Count > adjustedMaxParameters ||
+@@ -412,6 +434,7 @@ protected async Task TraceActionAsync(DataConnection dataConnection, Func<string
+ 
+ 					if (needRemove && !isSingle)
+ 					{
++						helper.ResetIfPending();
+ 						addFunction(helper, item!, from);
+ 					}
+ 				}
+@@ -439,6 +462,29 @@ protected async Task TraceActionAsync(DataConnection dataConnection, Func<string
+ 			CancellationToken                           cancellationToken,
+ 			int                                         maxParameters,
+ 			int                                         maxSqlLength)
++		{
++			// PROTOTYPE: return the reused builder once the copy is done (see ProtoBuilderCache).
++			try
++			{
++				return await MultipleRowsCopyHelperAsyncCore(helper, source, from, prepFunction, addFunction, finishFunction, cancellationToken, maxParameters, maxSqlLength)
++					.ConfigureAwait(false);
++			}
++			finally
++			{
++				helper.ReleaseBuilder();
++			}
++		}
++
++		static async Task<BulkCopyRowsCopied> MultipleRowsCopyHelperAsyncCore(
++			MultipleRowsHelper                          helper,
++			IEnumerable                                 source,
++			string?                                     from,
++			Action<MultipleRowsHelper>                  prepFunction,
++			Action<MultipleRowsHelper, object, string?> addFunction,
++			Action<MultipleRowsHelper>                  finishFunction,
++			CancellationToken                           cancellationToken,
++			int                                         maxParameters,
++			int                                         maxSqlLength)
+ 		{
+ 			var adjustedMaxParameters = helper.Options.BulkCopyOptions.MaxParametersForBatch ?? maxParameters;
+ 
+@@ -453,6 +499,7 @@ protected async Task TraceActionAsync(DataConnection dataConnection, Func<string
+ 			foreach (var item in source)
+ 			{
+ 				helper.LastRowParameterIndex = helper.ParameterIndex;
++				helper.ResetIfPending();
+ 				helper.LastRowStringIndex    = helper.StringBuilder.Length;
+ 				addFunction(helper, item!, from);
+ 
+@@ -479,6 +526,7 @@ protected async Task TraceActionAsync(DataConnection dataConnection, Func<string
+ 
+ 					if (needRemove && !isSingle)
+ 					{
++						helper.ResetIfPending();
+ 						addFunction(helper, item!, from);
+ 					}
+ 				}
+@@ -524,6 +572,29 @@ internal static async ValueTask CloseConnectionIfNecessaryAsync(IDataContext dat
+ 			CancellationToken                           cancellationToken,
+ 			int                                         maxParameters,
+ 			int                                         maxSqlLength)
++		{
++			// PROTOTYPE: return the reused builder once the copy is done (see ProtoBuilderCache).
++			try
++			{
++				return await MultipleRowsCopyHelperAsyncCore(helper, source, from, prepFunction, addFunction, finishFunction, cancellationToken, maxParameters, maxSqlLength)
++					.ConfigureAwait(false);
++			}
++			finally
++			{
++				helper.ReleaseBuilder();
++			}
++		}
++
++		static async Task<BulkCopyRowsCopied> MultipleRowsCopyHelperAsyncCore<T>(
++			MultipleRowsHelper                          helper,
++			IAsyncEnumerable<T>                         source,
++			string?                                     from,
++			Action<MultipleRowsHelper>                  prepFunction,
++			Action<MultipleRowsHelper, object, string?> addFunction,
++			Action<MultipleRowsHelper>                  finishFunction,
++			CancellationToken                           cancellationToken,
++			int                                         maxParameters,
++			int                                         maxSqlLength)
+ 		{
+ 			var adjustedMaxParameters = helper.Options.BulkCopyOptions.MaxParametersForBatch ?? maxParameters;
+ 
+@@ -538,6 +609,7 @@ internal static async ValueTask CloseConnectionIfNecessaryAsync(IDataContext dat
+ 			await foreach (var item in source.ConfigureAwait(false).WithCancellation(cancellationToken))
+ 			{
+ 				helper.LastRowParameterIndex = helper.ParameterIndex;
++				helper.ResetIfPending();
+ 				helper.LastRowStringIndex    = helper.StringBuilder.Length;
+ 				addFunction(helper, item!, from);
+ 
+@@ -564,6 +636,7 @@ await foreach (var item in source.ConfigureAwait(false).WithCancellation(cancell
+ 
+ 					if (needRemove && !isSingle)
+ 					{
++						helper.ResetIfPending();
+ 						addFunction(helper, item!, from);
+ 					}
+ 				}
+diff --git a/Source/LinqToDB/Internal/DataProvider/MultipleRowsHelper.cs b/Source/LinqToDB/Internal/DataProvider/MultipleRowsHelper.cs
+index 1aef40a..e75fa81 100644
+--- a/Source/LinqToDB/Internal/DataProvider/MultipleRowsHelper.cs
++++ b/Source/LinqToDB/Internal/DataProvider/MultipleRowsHelper.cs
+@@ -64,7 +64,7 @@ protected MultipleRowsHelper(IDataContext dataConnection, DataOptions options, T
+ 		public readonly string              ParameterName;
+ 
+ 		public readonly List<DataParameter> Parameters    = new ();
+-		public readonly StringBuilder       StringBuilder = new ();
++		public readonly StringBuilder       StringBuilder = ProtoBuilderCache.Rent();
+ 		public readonly BulkCopyRowsCopied  RowsCopied    = new ();
+ 
+ 		public int CurrentCount;
+@@ -138,6 +138,92 @@ public void SetHeader()
+ 			StringBuilder.Length--;
+ 		}
+ 
++		/// <summary>
++		/// PROTOTYPE: executes the batch straight from the builder's memory, with no <see cref="StringBuilder.ToString()"/>.
++		/// A reused builder is a single chunk after its first reset, so this is normally zero-copy. Otherwise the
++		/// chunks are copied into a pooled array that is returned once the provider has taken its copy.
++		/// </summary>
++		private void ExecuteFromBuilder(DataParameter[] parameters)
++		{
++			ReadOnlyMemory<char> single = default;
++			var chunks = 0;
++
++			foreach (var chunk in StringBuilder.GetChunks())
++			{
++				if (chunk.Length == 0)
++					continue;
++
++				single = chunk;
++				chunks++;
++			}
++
++			char[]? rented = null;
++
++			try
++			{
++				if (chunks > 1)
++				{
++					rented = System.Buffers.ArrayPool<char>.Shared.Rent(StringBuilder.Length);
++					StringBuilder.CopyTo(0, rented.AsSpan(), StringBuilder.Length);
++					single = rented.AsMemory(0, StringBuilder.Length);
++				}
++
++				new CommandInfo(DataConnection, string.Empty, parameters) { ProtoCommandTextMemory = single }.Execute();
++			}
++			finally
++			{
++				if (rented != null)
++					System.Buffers.ArrayPool<char>.Shared.Return(rented);
++			}
++		}
++
++		/// <summary>
++		/// PROTOTYPE: async counterpart of <see cref="ExecuteFromBuilder"/>. The builder isn't touched until this completes,
++		/// so its memory stays valid until the provider copies it in <c>SetCommandText</c>.
++		/// </summary>
++		private async Task ExecuteFromBuilderAsync(DataParameter[] parameters, CancellationToken cancellationToken)
++		{
++			var (memory, rented) = GetBuilderMemory();
++
++			try
++			{
++				await new CommandInfo(DataConnection, string.Empty, parameters) { ProtoCommandTextMemory = memory }
++					.ExecuteAsync(cancellationToken)
++					.ConfigureAwait(false);
++			}
++			finally
++			{
++				if (rented != null)
++					System.Buffers.ArrayPool<char>.Shared.Return(rented);
++			}
++		}
++
++		/// <summary>
++		/// PROTOTYPE: the builder's content as memory: its only chunk when it's contiguous (the normal case for a reused
++		/// builder), otherwise a pooled copy the caller must return.
++		/// </summary>
++		private (ReadOnlyMemory<char> Memory, char[]? Rented) GetBuilderMemory()
++		{
++			ReadOnlyMemory<char> single = default;
++			var chunks = 0;
++
++			foreach (var chunk in StringBuilder.GetChunks())
++			{
++				if (chunk.Length == 0)
++					continue;
++
++				single = chunk;
++				chunks++;
++			}
++
++			if (chunks <= 1)
++				return (single, null);
++
++			var rented = System.Buffers.ArrayPool<char>.Shared.Rent(StringBuilder.Length);
++			StringBuilder.CopyTo(0, rented.AsSpan(), StringBuilder.Length);
++			return (rented.AsMemory(0, StringBuilder.Length), rented);
++		}
++
+ 		private void AddValueCasted(string sql, DbDataType type)
+ 		{
+ 			StringBuilder.Append("CAST(");
+@@ -147,12 +233,53 @@ private void AddValueCasted(string sql, DbDataType type)
+ 			StringBuilder.Append(')');
+ 		}
+ 
++		/// <summary>
++		/// PROTOTYPE: gives the builder back to <see cref="ProtoBuilderCache"/> once the copy is finished.
++		/// </summary>
++		public void ReleaseBuilder()
++		{
++			if (_builderReleased)
++				return;
++
++			_builderReleased = true;
++			ProtoBuilderCache.Return(StringBuilder);
++		}
++
++		bool _builderReleased;
++
++		bool _resetPending;
++
++		// PROTOTYPE fix option A: with PROTO_L2D_LAZYRESET=1 the reset after a batch is deferred until another row is added,
++		// so the final batch never shrinks the builder across chunks (which allocates a capacity-sized char[]).
++		void ResetBuilder()
++		{
++			if (System.Data.Common.Proto.ProtoSwitches.Linq2DbLazyReset)
++				_resetPending = true;
++			else
++				StringBuilder.Length = HeaderSize;
++		}
++
++		/// <summary>PROTOTYPE: runs a deferred reset; called before each row is appended.</summary>
++		public void ResetIfPending()
++		{
++			if (_resetPending)
++			{
++				_resetPending        = false;
++				StringBuilder.Length = HeaderSize;
++			}
++		}
++
+ 		public bool Execute()
+ 		{
+-			var commandSql = StringBuilder.AppendLine().ToString();
++			ResetIfPending(); // callers that execute without adding rows (Oracle array binding)
++
++			StringBuilder.AppendLine();
+ 			var parameters = Parameters.ToArray();
+ 
+-			DataConnection.Execute(commandSql, parameters);
++			if (System.Data.Common.Proto.ProtoSwitches.SpanCommandText && DataConnection.SupportsSpanCommandText)
++				ExecuteFromBuilder(parameters);
++			else
++				DataConnection.Execute(StringBuilder.ToString(), parameters);
+ 
+ 			if (Options.BulkCopyOptions.RowsCopiedCallback != null)
+ 			{
+@@ -167,13 +294,15 @@ public bool Execute()
+ 			CurrentCount          = 0;
+ 			LastRowParameterIndex = 0;
+ 			LastRowStringIndex    = HeaderSize;
+-			StringBuilder.Length  = HeaderSize;
++			ResetBuilder();
+ 
+ 			return true;
+ 		}
+ 
+ 		internal bool ExecuteCustom(Func<DataConnection, string, DataParameter[], int> customExecute)
+ 		{
++			ResetIfPending(); // callers that execute without adding rows (Oracle array binding)
++
+ 			var commandSql = StringBuilder.AppendLine().ToString();
+ 			var parameters = Parameters.ToArray();
+ 
+@@ -192,15 +321,22 @@ internal bool ExecuteCustom(Func<DataConnection, string, DataParameter[], int> c
+ 			CurrentCount          = 0;
+ 			LastRowParameterIndex = 0;
+ 			LastRowStringIndex    = HeaderSize;
+-			StringBuilder.Length  = HeaderSize;
++			ResetBuilder();
+ 
+ 			return true;
+ 		}
+ 
+ 		public async Task<bool> ExecuteAsync(CancellationToken cancellationToken)
+ 		{
+-			await DataConnection.ExecuteAsync(StringBuilder.AppendLine().ToString(), cancellationToken, Parameters.ToArray())
+-				.ConfigureAwait(false);
++			ResetIfPending(); // callers that execute without adding rows (Oracle array binding)
++
++			StringBuilder.AppendLine();
++
++			if (System.Data.Common.Proto.ProtoSwitches.SpanCommandText && DataConnection.SupportsSpanCommandText)
++				await ExecuteFromBuilderAsync(Parameters.ToArray(), cancellationToken).ConfigureAwait(false);
++			else
++				await DataConnection.ExecuteAsync(StringBuilder.ToString(), cancellationToken, Parameters.ToArray())
++					.ConfigureAwait(false);
+ 
+ 			if (Options.BulkCopyOptions.RowsCopiedCallback != null)
+ 			{
+@@ -216,7 +352,7 @@ await DataConnection.ExecuteAsync(StringBuilder.AppendLine().ToString(), cancell
+ 			CurrentCount          = 0;
+ 			LastRowParameterIndex = 0;
+ 			LastRowStringIndex    = HeaderSize;
+-			StringBuilder.Length  = HeaderSize;
++			ResetBuilder();
+ 
+ 			return true;
+ 		}
+diff --git a/Source/LinqToDB/Internal/DataProvider/ProtoBuilderCache.cs b/Source/LinqToDB/Internal/DataProvider/ProtoBuilderCache.cs
+new file mode 100644
+index 0000000..83f69ab
+--- /dev/null
++++ b/Source/LinqToDB/Internal/DataProvider/ProtoBuilderCache.cs
+@@ -0,0 +1,40 @@
++using System.Text;
++using System.Threading;
++
++namespace LinqToDB.Internal.DataProvider
++{
++	/// <summary>
++	/// PROTOTYPE: a process-wide one-slot cache of the MultipleRows <see cref="StringBuilder"/>, enabled by
++	/// <c>PROTO_L2D_BUILDER=1</c>. Reusing the builder means it grows its chunks once. After the first
++	/// <c>Length = HeaderSize</c> reset it is a single contiguous chunk, so later batches and later calls append
++	/// without new chunks, and resets no longer allocate a capacity-preserving array. Builders above
++	/// <see cref="MaxRetainedChars"/> aren't kept, which bounds the retained memory. Concurrent copies just
++	/// miss the slot and allocate as before.
++	/// </summary>
++	static class ProtoBuilderCache
++	{
++		public const int MaxRetainedChars = 2_000_000;
++
++		static StringBuilder? _cached;
++
++		public static StringBuilder Rent()
++		{
++			if (!System.Data.Common.Proto.ProtoSwitches.Linq2DbPooledBuilder)
++				return new StringBuilder();
++
++			var sb = Interlocked.Exchange(ref _cached, null);
++
++			if (sb == null)
++				return new StringBuilder();
++
++			sb.Length = 0; // single chunk after its first use, so this doesn't allocate
++			return sb;
++		}
++
++		public static void Return(StringBuilder sb)
++		{
++			if (System.Data.Common.Proto.ProtoSwitches.Linq2DbPooledBuilder && sb.Capacity <= MaxRetainedChars)
++				Volatile.Write(ref _cached, sb);
++		}
++	}
++}
+diff --git a/Source/LinqToDB/LinqToDB.csproj b/Source/LinqToDB/LinqToDB.csproj
+index 65620a5..658e956 100644
+--- a/Source/LinqToDB/LinqToDB.csproj
++++ b/Source/LinqToDB/LinqToDB.csproj
+@@ -25,6 +25,9 @@
+ 
+ 		<ProjectReference Include="../CodeGenerators/CodeGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+ 
++		<!-- PROTOTYPE ONLY: stand-in for the proposed DbCommand.SetCommandText(ReadOnlySpan<char>) API -->
++		<ProjectReference Include="../../../CommandTextShim/CommandTextShim.csproj" />
++
+ 		<!-- Depend on the user-facing analyzer package so its rules reach every consumer of linq2db, including one
+ 		     that references only a satellite package (Tools / Remote / EntityFrameworkCore). master has no
+ 		     reference to the analyzer project at all, which is why its layout delivers the rules to nobody.

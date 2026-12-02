@@ -1,0 +1,364 @@
+// Validating benchmarks:
+// ***** BenchmarkRunner: Start   *****
+// ***** Found 4 benchmark(s) in total *****
+// ***** Building 1 exe(s) in Parallel: Start   *****
+// ***** Done, took 00:00:00 (0.03 sec)   *****
+// Found 4 benchmarks:
+//   PostgresBulkCopyBenchmarks.Run: Job-SHSVTU(Toolchain=InProcessEmitToolchain, IterationCount=10, WarmupCount=3) [MaxSqlLength=0, Async=False]
+//   PostgresBulkCopyBenchmarks.Run: Job-SHSVTU(Toolchain=InProcessEmitToolchain, IterationCount=10, WarmupCount=3) [MaxSqlLength=0, Async=True]
+//   PostgresBulkCopyBenchmarks.Run: Job-SHSVTU(Toolchain=InProcessEmitToolchain, IterationCount=10, WarmupCount=3) [MaxSqlLength=35000, Async=False]
+//   PostgresBulkCopyBenchmarks.Run: Job-SHSVTU(Toolchain=InProcessEmitToolchain, IterationCount=10, WarmupCount=3) [MaxSqlLength=35000, Async=True]
+
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: PostgresBulkCopyBenchmarks.Run: Job-SHSVTU(Toolchain=InProcessEmitToolchain, IterationCount=10, WarmupCount=3) [MaxSqlLength=0, Async=False]
+// *** Execute ***
+// Launch: 1 / 1
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.11 (10.0.11, 10.0.1126.37416), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: Job-SHSVTU(Toolchain=InProcessEmitToolchain, IterationCount=10, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 170300.00 ns, 170.3000 us/op
+WorkloadJitting  1: 1 op, 78522300.00 ns, 78.5223 ms/op
+
+WorkloadPilot    1: 2 op, 88842800.00 ns, 44.4214 ms/op
+WorkloadPilot    2: 3 op, 157755800.00 ns, 52.5853 ms/op
+WorkloadPilot    3: 4 op, 215849000.00 ns, 53.9623 ms/op
+WorkloadPilot    4: 5 op, 306912500.00 ns, 61.3825 ms/op
+WorkloadPilot    5: 6 op, 316033600.00 ns, 52.6723 ms/op
+WorkloadPilot    6: 7 op, 238758700.00 ns, 34.1084 ms/op
+WorkloadPilot    7: 8 op, 301418000.00 ns, 37.6773 ms/op
+WorkloadPilot    8: 9 op, 412336000.00 ns, 45.8151 ms/op
+WorkloadPilot    9: 10 op, 185345000.00 ns, 18.5345 ms/op
+WorkloadPilot   10: 11 op, 206107800.00 ns, 18.7371 ms/op
+WorkloadPilot   11: 12 op, 442159200.00 ns, 36.8466 ms/op
+WorkloadPilot   12: 13 op, 523945800.00 ns, 40.3035 ms/op
+
+WorkloadWarmup   1: 13 op, 447249300.00 ns, 34.4038 ms/op
+WorkloadWarmup   2: 13 op, 635698200.00 ns, 48.8999 ms/op
+WorkloadWarmup   3: 13 op, 420754600.00 ns, 32.3657 ms/op
+
+WorkloadActual   1: 13 op, 382222500.00 ns, 29.4017 ms/op
+WorkloadActual   2: 13 op, 318025800.00 ns, 24.4635 ms/op
+WorkloadActual   3: 13 op, 319589600.00 ns, 24.5838 ms/op
+WorkloadActual   4: 13 op, 449293300.00 ns, 34.5610 ms/op
+WorkloadActual   5: 13 op, 406299800.00 ns, 31.2538 ms/op
+WorkloadActual   6: 13 op, 455810000.00 ns, 35.0623 ms/op
+WorkloadActual   7: 13 op, 646783700.00 ns, 49.7526 ms/op
+WorkloadActual   8: 13 op, 645161600.00 ns, 49.6278 ms/op
+WorkloadActual   9: 13 op, 453735300.00 ns, 34.9027 ms/op
+WorkloadActual  10: 13 op, 531590400.00 ns, 40.8916 ms/op
+
+WorkloadResult   1: 13 op, 382222500.00 ns, 29.4017 ms/op
+WorkloadResult   2: 13 op, 318025800.00 ns, 24.4635 ms/op
+WorkloadResult   3: 13 op, 319589600.00 ns, 24.5838 ms/op
+WorkloadResult   4: 13 op, 449293300.00 ns, 34.5610 ms/op
+WorkloadResult   5: 13 op, 406299800.00 ns, 31.2538 ms/op
+WorkloadResult   6: 13 op, 455810000.00 ns, 35.0623 ms/op
+WorkloadResult   7: 13 op, 646783700.00 ns, 49.7526 ms/op
+WorkloadResult   8: 13 op, 645161600.00 ns, 49.6278 ms/op
+WorkloadResult   9: 13 op, 453735300.00 ns, 34.9027 ms/op
+WorkloadResult  10: 13 op, 531590400.00 ns, 40.8916 ms/op
+// GC:  0 0 0 6212392 13
+// Threading:  13 0 13
+
+
+Mean = 35.450 ms, StdErr = 2.847 ms (8.03%), N = 10, StdDev = 9.002 ms
+Min = 24.464 ms, Q1 = 29.865 ms, Median = 34.732 ms, Q3 = 39.434 ms, Max = 49.753 ms
+IQR = 9.569 ms, LowerFence = 15.511 ms, UpperFence = 53.789 ms
+ConfidenceInterval = [21.840 ms; 49.060 ms] (CI 99.9%), Margin = 13.610 ms (38.39% of Mean)
+Skewness = 0.42, Kurtosis = 1.72, MValue = 2.86
+
+// ** Remained 3 (75.0%) benchmark(s) to run. Estimated finish 2026-11-29 19:24 (0h 0m from now) **
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: PostgresBulkCopyBenchmarks.Run: Job-SHSVTU(Toolchain=InProcessEmitToolchain, IterationCount=10, WarmupCount=3) [MaxSqlLength=0, Async=True]
+// *** Execute ***
+// Launch: 1 / 1
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.11 (10.0.11, 10.0.1126.37416), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: Job-SHSVTU(Toolchain=InProcessEmitToolchain, IterationCount=10, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 169200.00 ns, 169.2000 us/op
+WorkloadJitting  1: 1 op, 15892100.00 ns, 15.8921 ms/op
+
+OverheadJitting  2: 16 op, 330900.00 ns, 20.6813 us/op
+WorkloadJitting  2: 16 op, 555797500.00 ns, 34.7373 ms/op
+
+WorkloadPilot    1: 16 op, 457537500.00 ns, 28.5961 ms/op
+WorkloadPilot    2: 32 op, 1224232300.00 ns, 38.2573 ms/op
+
+OverheadWarmup   1: 32 op, 4300.00 ns, 134.3750 ns/op
+OverheadWarmup   2: 32 op, 300.00 ns, 9.3750 ns/op
+OverheadWarmup   3: 32 op, 300.00 ns, 9.3750 ns/op
+OverheadWarmup   4: 32 op, 300.00 ns, 9.3750 ns/op
+OverheadWarmup   5: 32 op, 300.00 ns, 9.3750 ns/op
+OverheadWarmup   6: 32 op, 300.00 ns, 9.3750 ns/op
+
+OverheadActual   1: 32 op, 800.00 ns, 25.0000 ns/op
+OverheadActual   2: 32 op, 600.00 ns, 18.7500 ns/op
+OverheadActual   3: 32 op, 800.00 ns, 25.0000 ns/op
+OverheadActual   4: 32 op, 600.00 ns, 18.7500 ns/op
+OverheadActual   5: 32 op, 400.00 ns, 12.5000 ns/op
+OverheadActual   6: 32 op, 200.00 ns, 6.2500 ns/op
+OverheadActual   7: 32 op, 200.00 ns, 6.2500 ns/op
+OverheadActual   8: 32 op, 300.00 ns, 9.3750 ns/op
+OverheadActual   9: 32 op, 300.00 ns, 9.3750 ns/op
+OverheadActual  10: 32 op, 200.00 ns, 6.2500 ns/op
+OverheadActual  11: 32 op, 200.00 ns, 6.2500 ns/op
+OverheadActual  12: 32 op, 300.00 ns, 9.3750 ns/op
+OverheadActual  13: 32 op, 200.00 ns, 6.2500 ns/op
+OverheadActual  14: 32 op, 300.00 ns, 9.3750 ns/op
+OverheadActual  15: 32 op, 300.00 ns, 9.3750 ns/op
+OverheadActual  16: 32 op, 200.00 ns, 6.2500 ns/op
+OverheadActual  17: 32 op, 300.00 ns, 9.3750 ns/op
+OverheadActual  18: 32 op, 300.00 ns, 9.3750 ns/op
+OverheadActual  19: 32 op, 200.00 ns, 6.2500 ns/op
+OverheadActual  20: 32 op, 400.00 ns, 12.5000 ns/op
+
+WorkloadWarmup   1: 32 op, 960333000.00 ns, 30.0104 ms/op
+WorkloadWarmup   2: 32 op, 970842300.00 ns, 30.3388 ms/op
+WorkloadWarmup   3: 32 op, 905086300.00 ns, 28.2839 ms/op
+
+WorkloadActual   1: 32 op, 1326024200.00 ns, 41.4383 ms/op
+WorkloadActual   2: 32 op, 1238989700.00 ns, 38.7184 ms/op
+WorkloadActual   3: 32 op, 1190988800.00 ns, 37.2184 ms/op
+WorkloadActual   4: 32 op, 1178404000.00 ns, 36.8251 ms/op
+WorkloadActual   5: 32 op, 1076985100.00 ns, 33.6558 ms/op
+WorkloadActual   6: 32 op, 954995000.00 ns, 29.8436 ms/op
+WorkloadActual   7: 32 op, 962161800.00 ns, 30.0676 ms/op
+WorkloadActual   8: 32 op, 1234966400.00 ns, 38.5927 ms/op
+WorkloadActual   9: 32 op, 1399466600.00 ns, 43.7333 ms/op
+WorkloadActual  10: 32 op, 999981900.00 ns, 31.2494 ms/op
+
+WorkloadResult   1: 32 op, 1326023900.00 ns, 41.4382 ms/op
+WorkloadResult   2: 32 op, 1238989400.00 ns, 38.7184 ms/op
+WorkloadResult   3: 32 op, 1190988500.00 ns, 37.2184 ms/op
+WorkloadResult   4: 32 op, 1178403700.00 ns, 36.8251 ms/op
+WorkloadResult   5: 32 op, 1076984800.00 ns, 33.6558 ms/op
+WorkloadResult   6: 32 op, 954994700.00 ns, 29.8436 ms/op
+WorkloadResult   7: 32 op, 962161500.00 ns, 30.0675 ms/op
+WorkloadResult   8: 32 op, 1234966100.00 ns, 38.5927 ms/op
+WorkloadResult   9: 32 op, 1399466300.00 ns, 43.7333 ms/op
+WorkloadResult  10: 32 op, 999981600.00 ns, 31.2494 ms/op
+// GC:  0 0 0 15397384 32
+// Threading:  128 0 32
+
+
+Mean = 36.134 ms, StdErr = 1.515 ms (4.19%), N = 10, StdDev = 4.792 ms
+Min = 29.844 ms, Q1 = 31.851 ms, Median = 37.022 ms, Q3 = 38.687 ms, Max = 43.733 ms
+IQR = 6.836 ms, LowerFence = 21.597 ms, UpperFence = 48.941 ms
+ConfidenceInterval = [28.890 ms; 43.378 ms] (CI 99.9%), Margin = 7.244 ms (20.05% of Mean)
+Skewness = 0.02, Kurtosis = 1.47, MValue = 2
+
+// ** Remained 2 (50.0%) benchmark(s) to run. Estimated finish 2026-11-29 19:25 (0h 0m from now) **
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: PostgresBulkCopyBenchmarks.Run: Job-SHSVTU(Toolchain=InProcessEmitToolchain, IterationCount=10, WarmupCount=3) [MaxSqlLength=35000, Async=False]
+// *** Execute ***
+// Launch: 1 / 1
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.11 (10.0.11, 10.0.1126.37416), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: Job-SHSVTU(Toolchain=InProcessEmitToolchain, IterationCount=10, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 184400.00 ns, 184.4000 us/op
+WorkloadJitting  1: 1 op, 602836600.00 ns, 602.8366 ms/op
+
+OverheadJitting  2: 1 op, 1800.00 ns, 1.8000 us/op
+WorkloadJitting  2: 1 op, 603373200.00 ns, 603.3732 ms/op
+
+WorkloadWarmup   1: 1 op, 616631200.00 ns, 616.6312 ms/op
+WorkloadWarmup   2: 1 op, 615845400.00 ns, 615.8454 ms/op
+WorkloadWarmup   3: 1 op, 616887500.00 ns, 616.8875 ms/op
+
+WorkloadActual   1: 1 op, 607012700.00 ns, 607.0127 ms/op
+WorkloadActual   2: 1 op, 616416300.00 ns, 616.4163 ms/op
+WorkloadActual   3: 1 op, 596350000.00 ns, 596.3500 ms/op
+WorkloadActual   4: 1 op, 596889200.00 ns, 596.8892 ms/op
+WorkloadActual   5: 1 op, 596964600.00 ns, 596.9646 ms/op
+WorkloadActual   6: 1 op, 626068900.00 ns, 626.0689 ms/op
+WorkloadActual   7: 1 op, 596907600.00 ns, 596.9076 ms/op
+WorkloadActual   8: 1 op, 596367100.00 ns, 596.3671 ms/op
+WorkloadActual   9: 1 op, 596811800.00 ns, 596.8118 ms/op
+WorkloadActual  10: 1 op, 596715000.00 ns, 596.7150 ms/op
+
+WorkloadResult   1: 1 op, 607012700.00 ns, 607.0127 ms/op
+WorkloadResult   2: 1 op, 596350000.00 ns, 596.3500 ms/op
+WorkloadResult   3: 1 op, 596889200.00 ns, 596.8892 ms/op
+WorkloadResult   4: 1 op, 596964600.00 ns, 596.9646 ms/op
+WorkloadResult   5: 1 op, 596907600.00 ns, 596.9076 ms/op
+WorkloadResult   6: 1 op, 596367100.00 ns, 596.3671 ms/op
+WorkloadResult   7: 1 op, 596811800.00 ns, 596.8118 ms/op
+WorkloadResult   8: 1 op, 596715000.00 ns, 596.7150 ms/op
+// GC:  0 0 0 481456 1
+// Threading:  1 0 1
+
+
+Mean = 598.002 ms, StdErr = 1.290 ms (0.22%), N = 8, StdDev = 3.648 ms
+Min = 596.350 ms, Q1 = 596.628 ms, Median = 596.851 ms, Q3 = 596.922 ms, Max = 607.013 ms
+IQR = 0.294 ms, LowerFence = 596.187 ms, UpperFence = 597.363 ms
+ConfidenceInterval = [591.026 ms; 604.978 ms] (CI 99.9%), Margin = 6.976 ms (1.17% of Mean)
+Skewness = 1.84, Kurtosis = 4.67, MValue = 2
+
+// ** Remained 1 (25.0%) benchmark(s) to run. Estimated finish 2026-11-29 19:24 (0h 0m from now) **
+Setup power plan (GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c FriendlyName: High performance)
+// **************************
+// Benchmark: PostgresBulkCopyBenchmarks.Run: Job-SHSVTU(Toolchain=InProcessEmitToolchain, IterationCount=10, WarmupCount=3) [MaxSqlLength=35000, Async=True]
+// *** Execute ***
+// Launch: 1 / 1
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.11 (10.0.11, 10.0.1126.37416), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: Job-SHSVTU(Toolchain=InProcessEmitToolchain, IterationCount=10, WarmupCount=3)
+
+OverheadJitting  1: 1 op, 193900.00 ns, 193.9000 us/op
+WorkloadJitting  1: 1 op, 603040400.00 ns, 603.0404 ms/op
+
+OverheadJitting  2: 1 op, 1200.00 ns, 1.2000 us/op
+WorkloadJitting  2: 1 op, 613169700.00 ns, 613.1697 ms/op
+
+WorkloadWarmup   1: 1 op, 597084400.00 ns, 597.0844 ms/op
+WorkloadWarmup   2: 1 op, 596322300.00 ns, 596.3223 ms/op
+WorkloadWarmup   3: 1 op, 616054800.00 ns, 616.0548 ms/op
+
+WorkloadActual   1: 1 op, 596681100.00 ns, 596.6811 ms/op
+WorkloadActual   2: 1 op, 597025100.00 ns, 597.0251 ms/op
+WorkloadActual   3: 1 op, 606970200.00 ns, 606.9702 ms/op
+WorkloadActual   4: 1 op, 596954300.00 ns, 596.9543 ms/op
+WorkloadActual   5: 1 op, 596776900.00 ns, 596.7769 ms/op
+WorkloadActual   6: 1 op, 626966500.00 ns, 626.9665 ms/op
+WorkloadActual   7: 1 op, 597105700.00 ns, 597.1057 ms/op
+WorkloadActual   8: 1 op, 596970900.00 ns, 596.9709 ms/op
+WorkloadActual   9: 1 op, 626996300.00 ns, 626.9963 ms/op
+WorkloadActual  10: 1 op, 596650500.00 ns, 596.6505 ms/op
+
+WorkloadResult   1: 1 op, 596681100.00 ns, 596.6811 ms/op
+WorkloadResult   2: 1 op, 597025100.00 ns, 597.0251 ms/op
+WorkloadResult   3: 1 op, 606970200.00 ns, 606.9702 ms/op
+WorkloadResult   4: 1 op, 596954300.00 ns, 596.9543 ms/op
+WorkloadResult   5: 1 op, 596776900.00 ns, 596.7769 ms/op
+WorkloadResult   6: 1 op, 597105700.00 ns, 597.1057 ms/op
+WorkloadResult   7: 1 op, 596970900.00 ns, 596.9709 ms/op
+WorkloadResult   8: 1 op, 596650500.00 ns, 596.6505 ms/op
+// GC:  0 0 0 502224 1
+// Threading:  15 0 1
+
+
+Mean = 598.142 ms, StdErr = 1.263 ms (0.21%), N = 8, StdDev = 3.571 ms
+Min = 596.650 ms, Q1 = 596.753 ms, Median = 596.963 ms, Q3 = 597.045 ms, Max = 606.970 ms
+IQR = 0.292 ms, LowerFence = 596.314 ms, UpperFence = 597.484 ms
+ConfidenceInterval = [591.314 ms; 604.969 ms] (CI 99.9%), Margin = 6.828 ms (1.14% of Mean)
+Skewness = 1.85, Kurtosis = 4.68, MValue = 2
+
+// ** Remained 0 (0.0%) benchmark(s) to run. Estimated finish 2026-11-29 19:24 (0h 0m from now) **
+Successfully reverted power plan (GUID: 27fa6203-3987-4dcc-918d-748559d549ec FriendlyName: Performance)
+// ***** BenchmarkRunner: Finish  *****
+
+// * Export *
+  D:\source\adonet-commandtext\prototype\bench-postgres\all\results\Linq2DbBenchmarks.PostgresBulkCopyBenchmarks-report.csv
+  D:\source\adonet-commandtext\prototype\bench-postgres\all\results\Linq2DbBenchmarks.PostgresBulkCopyBenchmarks-report-github.md
+  D:\source\adonet-commandtext\prototype\bench-postgres\all\results\Linq2DbBenchmarks.PostgresBulkCopyBenchmarks-report.html
+
+// * Detailed results *
+PostgresBulkCopyBenchmarks.Run: Job-SHSVTU(Toolchain=InProcessEmitToolchain, IterationCount=10, WarmupCount=3) [MaxSqlLength=0, Async=False]
+Runtime = ; GC = 
+Mean = 35.450 ms, StdErr = 2.847 ms (8.03%), N = 10, StdDev = 9.002 ms
+Min = 24.464 ms, Q1 = 29.865 ms, Median = 34.732 ms, Q3 = 39.434 ms, Max = 49.753 ms
+IQR = 9.569 ms, LowerFence = 15.511 ms, UpperFence = 53.789 ms
+ConfidenceInterval = [21.840 ms; 49.060 ms] (CI 99.9%), Margin = 13.610 ms (38.39% of Mean)
+Skewness = 0.42, Kurtosis = 1.72, MValue = 2.86
+-------------------- Histogram --------------------
+[24.279 ms ; 35.247 ms) | @@@@@@@
+[35.247 ms ; 39.838 ms) | 
+[39.838 ms ; 50.806 ms) | @@@
+---------------------------------------------------
+
+PostgresBulkCopyBenchmarks.Run: Job-SHSVTU(Toolchain=InProcessEmitToolchain, IterationCount=10, WarmupCount=3) [MaxSqlLength=0, Async=True]
+Runtime = ; GC = 
+Mean = 36.134 ms, StdErr = 1.515 ms (4.19%), N = 10, StdDev = 4.792 ms
+Min = 29.844 ms, Q1 = 31.851 ms, Median = 37.022 ms, Q3 = 38.687 ms, Max = 43.733 ms
+IQR = 6.836 ms, LowerFence = 21.597 ms, UpperFence = 48.941 ms
+ConfidenceInterval = [28.890 ms; 43.378 ms] (CI 99.9%), Margin = 7.244 ms (20.05% of Mean)
+Skewness = 0.02, Kurtosis = 1.47, MValue = 2
+-------------------- Histogram --------------------
+[28.831 ms ; 34.669 ms) | @@@@
+[34.669 ms ; 42.051 ms) | @@@@@
+[42.051 ms ; 46.652 ms) | @
+---------------------------------------------------
+
+PostgresBulkCopyBenchmarks.Run: Job-SHSVTU(Toolchain=InProcessEmitToolchain, IterationCount=10, WarmupCount=3) [MaxSqlLength=35000, Async=False]
+Runtime = ; GC = 
+Mean = 598.002 ms, StdErr = 1.290 ms (0.22%), N = 8, StdDev = 3.648 ms
+Min = 596.350 ms, Q1 = 596.628 ms, Median = 596.851 ms, Q3 = 596.922 ms, Max = 607.013 ms
+IQR = 0.294 ms, LowerFence = 596.187 ms, UpperFence = 597.363 ms
+ConfidenceInterval = [591.026 ms; 604.978 ms] (CI 99.9%), Margin = 6.976 ms (1.17% of Mean)
+Skewness = 1.84, Kurtosis = 4.67, MValue = 2
+-------------------- Histogram --------------------
+[593.956 ms ; 609.407 ms) | @@@@@@@@
+---------------------------------------------------
+
+PostgresBulkCopyBenchmarks.Run: Job-SHSVTU(Toolchain=InProcessEmitToolchain, IterationCount=10, WarmupCount=3) [MaxSqlLength=35000, Async=True]
+Runtime = ; GC = 
+Mean = 598.142 ms, StdErr = 1.263 ms (0.21%), N = 8, StdDev = 3.571 ms
+Min = 596.650 ms, Q1 = 596.753 ms, Median = 596.963 ms, Q3 = 597.045 ms, Max = 606.970 ms
+IQR = 0.292 ms, LowerFence = 596.314 ms, UpperFence = 597.484 ms
+ConfidenceInterval = [591.314 ms; 604.969 ms] (CI 99.9%), Margin = 6.828 ms (1.14% of Mean)
+Skewness = 1.85, Kurtosis = 4.68, MValue = 2
+-------------------- Histogram --------------------
+[594.307 ms ; 609.314 ms) | @@@@@@@@
+---------------------------------------------------
+
+// * Summary *
+
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.22631.6199/23H2/2023Update/SunValley3)
+AMD Ryzen 9 7945HX with Radeon Graphics 2.50GHz, 1 CPU, 32 logical and 16 physical cores
+.NET SDK 10.0.400
+  [Host] : .NET 10.0.11 (10.0.11, 10.0.1126.37416), X64 RyuJIT x86-64-v4
+
+Toolchain=InProcessEmitToolchain  IterationCount=10  WarmupCount=3  
+
+| Method | MaxSqlLength | Async | Mean      | Error     | StdDev   | Allocated |
+|------- |------------- |------ |----------:|----------:|---------:|----------:|
+| Run    | 0            | False |  35.45 ms | 13.610 ms | 9.002 ms | 466.68 KB |
+| Run    | 0            | True  |  36.13 ms |  7.244 ms | 4.792 ms | 469.89 KB |
+| Run    | 35000        | False | 598.00 ms |  6.976 ms | 3.648 ms | 470.17 KB |
+| Run    | 35000        | True  | 598.14 ms |  6.828 ms | 3.571 ms | 490.45 KB |
+
+// * Hints *
+Outliers
+  PostgresBulkCopyBenchmarks.Run: Toolchain=InProcessEmitToolchain, IterationCount=10, WarmupCount=3 -> 2 outliers were removed (616.42 ms, 626.07 ms)
+  PostgresBulkCopyBenchmarks.Run: Toolchain=InProcessEmitToolchain, IterationCount=10, WarmupCount=3 -> 2 outliers were removed (626.97 ms, 627.00 ms)
+
+// * Legends *
+  MaxSqlLength : Value of the 'MaxSqlLength' parameter
+  Async        : Value of the 'Async' parameter
+  Mean         : Arithmetic mean of all measurements
+  Error        : Half of 99.9% confidence interval
+  StdDev       : Standard deviation of all measurements
+  Allocated    : Allocated memory per single operation (managed only, inclusive, 1KB = 1024B)
+  1 ms         : 1 Millisecond (0.001 sec)
+
+// * Diagnostic Output - MemoryDiagnoser *
+
+
+// ***** BenchmarkRunner: End *****
+Run time: 00:00:49 (49.59 sec), executed benchmarks: 4
+
+Global total time: 00:00:50 (50.1 sec), executed benchmarks: 4
+// * Artifacts cleanup *
+Artifacts cleanup is finished

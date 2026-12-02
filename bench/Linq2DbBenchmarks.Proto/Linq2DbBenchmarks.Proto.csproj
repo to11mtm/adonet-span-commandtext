@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The same benchmark sources as ../Linq2DbBenchmarks, built against the prototype forks instead of the NuGet
+    packages:
+      ../../prototype/linq2db                   linq2db v6.5.1 + span/pooled-builder patch
+      ../../prototype/Microsoft.Data.Sqlite.Proto  Microsoft.Data.Sqlite v10.0.12 + span CommandText patch
+      ../../prototype/CommandTextShim           stand-in for the proposed DbCommand.SetCommandText(ReadOnlySpan<char>)
+    Each layer is switched on with an environment variable (PROTO_SQLITE_POOL, PROTO_L2D_BUILDER, PROTO_SPAN).
+    With none set, this build behaves like the baseline. Run BenchmarkDotNet with inprocess so the variables apply.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Optimize>true</Optimize>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Linq2DbBenchmarks</RootNamespace>
+    <DefineConstants>$(DefineConstants);PROTOTYPE</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Linq2DbBenchmarks\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    <!-- Native SQLite. The NuGet Microsoft.Data.Sqlite package normally brings this in. -->
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\prototype\linq2db\Source\LinqToDB\LinqToDB.csproj" />
+    <ProjectReference Include="..\..\prototype\Microsoft.Data.Sqlite.Proto\Microsoft.Data.Sqlite.Proto.csproj" />
+    <ProjectReference Include="..\..\prototype\CommandTextShim\CommandTextShim.csproj" />
+    <!-- Npgsql v10.0.3 + span CommandText patch -->
+    <ProjectReference Include="..\..\prototype\npgsql\src\Npgsql\Npgsql.csproj" />
+  </ItemGroup>
+
+</Project>

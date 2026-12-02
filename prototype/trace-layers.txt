@@ -1,0 +1,812 @@
+######## baseline packages
+Build: baseline (linq2db 6.5.1 + Microsoft.Data.Sqlite 10.0.12 packages)
+
+=== BulkCopy 1000 rows, default cap (1M chars), execution suppressed: 300 calls, 2991.3 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   28%  LOH     837.0     300  System.Char[]
+   28%  LOH     829.1     300  System.String
+   21%  SOH     615.0    1732  System.Char[]
+   11%  SOH     327.6     960  LinqToDB.SqlQuery.SqlDataType
+    5%  SOH     135.0     390  System.Text.StringBuilder
+    4%  SOH     128.2     375  System.String
+    2%  SOH      74.0     217  System.Int64
+    1%  SOH      21.8      64  System.Int32
+    0%  SOH       4.1      12  LinqToDB.Data.CommandInfo
+    0%  SOH       4.1      12  System.Object[]
+    0%  SOH       3.4      10  MoreEventInfo
+    0%  SOH       3.1       9  System.GCMemoryInfoData
+    0%  SOH       1.7       5  System.Diagnostics.Tracing.EventWrittenEventArgs
+    0%  SOH       1.4       4  System.Func`3[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64],System.ValueTuple`2[System.Int64,System.Int64]]
+    0%  SOH       1.0       3  System.UInt16
+  LOH objects that tipped a sample (size  count):
+       864,184 bytes x 191
+       851,952 bytes x 98
+       860,160 bytes x 95
+       864,152 bytes x 92
+       860,128 bytes x 49
+       851,920 bytes x 48
+  GCs (generation, reason  count):
+    gen0 AllocSmall          14  (46.7 per 1000 calls)
+    gen1 AllocSmall          10  (33.3 per 1000 calls)
+    gen2 AllocLarge          98  (326.7 per 1000 calls)
+    gen2 AllocSmall           3  (10.0 per 1000 calls)
+
+=== BulkCopy 1000 rows, default cap (1M chars), real execution (tx rolled back): 300 calls, 3411.0 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   25%  LOH     837.1     300  System.Char[]
+   24%  LOH     829.3     300  System.String
+   18%  SOH     607.8    1714  System.Char[]
+   12%  LOH     414.7     300  System.Byte[]
+    9%  SOH     320.5     940  LinqToDB.SqlQuery.SqlDataType
+    5%  SOH     162.9     473  System.Text.StringBuilder
+    4%  SOH     131.1     383  System.String
+    2%  SOH      57.7     169  System.Int64
+    1%  SOH      23.2      68  System.Int32
+    0%  SOH       4.8      14  MoreEventInfo
+    0%  SOH       4.5      13  System.GCMemoryInfoData
+    0%  SOH       3.8      11  System.Object[]
+    0%  SOH       3.8      11  SQLitePCL.hook_handle
+    0%  SOH       2.0       6  System.UInt32
+    0%  SOH       1.4       4  System.Func`1[SQLitePCL.hook_handles]
+  LOH objects that tipped a sample (size  count):
+       864,152 bytes x 150
+       864,184 bytes x 149
+       860,160 bytes x 149
+       426,008 bytes x 149
+       851,952 bytes x 149
+       430,112 bytes x 111
+  GCs (generation, reason  count):
+    gen0 AllocSmall          13  (43.3 per 1000 calls)
+    gen1 AllocSmall          11  (36.7 per 1000 calls)
+    gen2 AllocLarge         150  (500.0 per 1000 calls)
+
+=== BulkCopy 1000 rows, 40K cap, execution suppressed: 300 calls, 1495.9 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   78%  SOH    1165.9    2886  System.String
+   10%  SOH     143.7     340  System.Char[]
+    6%  SOH      85.6     242  System.Text.StringBuilder
+    3%  LOH      46.5      75  System.Char[]
+    2%  SOH      34.2      96  LinqToDB.Internal.SqlQuery.AliasesContext
+    0%  SOH       7.2      21  LinqToDB.SqlQuery.SqlDataType
+    0%  SOH       1.7       5  MoreEventInfo
+    0%  SOH       1.4       4  System.Int64
+    0%  SOH       1.1       3  LinqToDB.Data.CommandInfo
+    0%  SOH       1.0       3  System.UInt32
+    0%  SOH       1.0       3  System.Diagnostics.Tracing.EventWrittenEventArgs
+    0%  SOH       1.0       3  System.Object[]
+    0%  SOH       1.0       3  Node[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+    0%  SOH       0.7       2  LinqToDB.Internal.Linq.Table`1[Linq2DbBenchmarks.JournalRow]
+    0%  SOH       0.4       1  System.Int32
+  LOH objects that tipped a sample (size  count):
+        95,776 bytes x 75
+  GCs (generation, reason  count):
+    gen0 AllocSmall          16  (53.3 per 1000 calls)
+    gen1 AllocSmall           7  (23.3 per 1000 calls)
+    gen2 AllocLarge           4  (13.3 per 1000 calls)
+
+=== BulkCopy 1000 rows, 40K cap, real execution (tx rolled back): 300 calls, 1919.3 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   87%  SOH    1677.3    3266  System.String
+    5%  SOH      93.0     273  System.Text.StringBuilder
+    4%  SOH      70.6     197  System.Char[]
+    2%  LOH      46.5      75  System.Char[]
+    1%  SOH      14.9      36  System.Byte[]
+    0%  SOH       7.2      21  LinqToDB.SqlQuery.SqlDataType
+    0%  SOH       2.0       6  System.Collections.ObjectModel.ReadOnlyCollection`1[System.Object]
+    0%  SOH       1.4       4  System.UInt32
+    0%  SOH       1.4       4  Node[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+    0%  SOH       1.0       3  System.IntPtr
+    0%  SOH       1.0       3  MoreEventInfo
+    0%  SOH       0.7       2  System.Object[]
+    0%  SOH       0.7       2  System.UInt64
+    0%  SOH       0.4       1  Tables[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+    0%  SOH       0.3       1  System.UInt16
+  LOH objects that tipped a sample (size  count):
+        95,776 bytes x 75
+  GCs (generation, reason  count):
+    gen0 AllocSmall          23  (76.7 per 1000 calls)
+    gen1 AllocSmall           9  (30.0 per 1000 calls)
+    gen2 AllocLarge           4  (13.3 per 1000 calls)
+
+=== BulkCopy 1000 rows, 35K cap, execution suppressed: 300 calls, 1466.6 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   59%  SOH     858.3    2320  System.String
+   29%  SOH     432.5    1233  LinqToDB.SqlQuery.SqlDataType
+    6%  SOH      92.6     277  System.Int64
+    4%  SOH      53.3     152  System.Char[]
+    1%  SOH      15.9      46  System.Text.StringBuilder
+    0%  SOH       4.6      13  LinqToDB.Data.CommandInfo
+    0%  SOH       2.5       7  System.Int32
+    0%  SOH       1.4       4  System.Object[]
+    0%  SOH       1.4       4  System.UInt32
+    0%  SOH       1.4       4  MoreEventInfo
+    0%  SOH       0.7       2  System.IntPtr
+    0%  SOH       0.7       2  Node[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+    0%  SOH       0.4       1  System.UInt64
+    0%  SOH       0.3       1  <>c__DisplayClass6_0
+    0%  SOH       0.3       1  Tables[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+  GCs (generation, reason  count):
+    gen0 AllocSmall          19  (63.3 per 1000 calls)
+    gen1 AllocSmall           8  (26.7 per 1000 calls)
+
+=== BulkCopy 1000 rows, 35K cap, real execution (tx rolled back): 300 calls, 1890.8 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   80%  SOH    1506.1    3281  System.String
+    6%  SOH     117.2     322  System.Byte[]
+    5%  SOH     103.3     305  System.Text.StringBuilder
+    5%  SOH      95.5     271  System.Char[]
+    3%  SOH      55.4     159  LinqToDB.SqlQuery.SqlDataType
+    0%  SOH       2.4       7  System.Int64
+    0%  SOH       1.8       5  SQLitePCL.sqlite3_stmt
+    0%  SOH       1.7       5  MoreEventInfo
+    0%  SOH       1.7       5  System.Object[]
+    0%  SOH       1.1       3  System.Diagnostics.Tracing.EventWrittenEventArgs
+    0%  SOH       1.1       3  System.UInt32
+    0%  SOH       1.0       3  Node[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+    0%  SOH       0.7       2  LinqToDB.Data.CommandInfo
+    0%  SOH       0.7       2  System.IntPtr
+    0%  SOH       0.4       1  System.Collections.ObjectModel.ReadOnlyCollection`1[System.Object]
+  GCs (generation, reason  count):
+    gen0 AllocSmall          24  (80.0 per 1000 calls)
+    gen1 AllocSmall          10  (33.3 per 1000 calls)
+
+=== Contains 1500 ids, execution suppressed: 3000 calls, 114.4 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   64%  SOH      73.4    2039  System.String
+   22%  SOH      25.6     733  System.Int32
+    4%  SOH       5.1     145  System.Func`2[LinqToDB.Internal.SqlQuery.Visitors.QueryElementVisitor,LinqToDB.Internal.SqlQuery.IQueryElement]
+    2%  SOH       1.8      53  LinqToDB.Internal.SqlQuery.NullabilityContext
+    1%  SOH       0.8      23  VisitorTransformationInfo
+    0%  SOH       0.5      15  System.Int32[]
+    0%  SOH       0.4      11  Entry[LinqToDB.Internal.SqlQuery.SqlColumn][]
+    0%  SOH       0.3       9  LinqToDB.Internal.DataProvider.SQLite.SQLiteSqlBuilder
+    0%  SOH       0.3       8  ColumnAliasMode
+    0%  SOH       0.3       8  System.ValueTuple`2[LinqToDB.Internal.SqlQuery.ISqlTableSource,System.Boolean][]
+    0%  SOH       0.2       7  System.Collections.Generic.Dictionary`2[LinqToDB.Internal.SqlQuery.SqlExpressionBase,System.String]
+    0%  SOH       0.2       7  LinqToDB.Internal.SqlProvider.OptimizationContext
+    0%  SOH       0.2       7  LinqToDB.Internal.SqlQuery.EvaluationContext
+    0%  SOH       0.2       7  System.Collections.Generic.HashSet`1[System.String]
+    0%  SOH       0.2       6  System.Collections.Generic.Dictionary`2[System.Int32,System.String]
+  GCs (generation, reason  count):
+    gen0 AllocSmall          21  (7.0 per 1000 calls)
+
+######## proto sqlitePool=0 l2dBuilder=0 span=0
+Build: PROTOTYPE forks (sqlitePool=False l2dBuilder=False span=False)
+
+=== BulkCopy 1000 rows, default cap (1M chars), execution suppressed: 300 calls, 2991.2 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   28%  LOH     837.0     300  System.Char[]
+   28%  LOH     829.1     300  System.String
+   20%  SOH     601.2    1695  System.Char[]
+   11%  SOH     325.6     954  LinqToDB.SqlQuery.SqlDataType
+    5%  SOH     156.3     452  System.Text.StringBuilder
+    4%  SOH     131.0     383  System.String
+    2%  SOH      65.5     192  System.Int64
+    1%  SOH      22.5      66  System.Int32
+    0%  SOH       4.8      14  System.GCMemoryInfoData
+    0%  SOH       4.4      13  System.Object[]
+    0%  SOH       2.8       8  LinqToDB.Data.CommandInfo
+    0%  SOH       2.0       6  MoreEventInfo
+    0%  SOH       2.0       6  System.UInt32
+    0%  SOH       1.0       3  ListWhereIterator`1[LinqToDB.Mapping.ColumnDescriptor]
+    0%  SOH       1.0       3  System.Collections.ObjectModel.ReadOnlyCollection`1[System.Object]
+  LOH objects that tipped a sample (size  count):
+       864,184 bytes x 190
+       851,952 bytes x 97
+       860,160 bytes x 96
+       864,152 bytes x 90
+       860,128 bytes x 49
+       851,920 bytes x 49
+  GCs (generation, reason  count):
+    gen0 AllocSmall          14  (46.7 per 1000 calls)
+    gen1 AllocSmall          10  (33.3 per 1000 calls)
+    gen2 AllocLarge          98  (326.7 per 1000 calls)
+    gen2 AllocSmall           2  (6.7 per 1000 calls)
+
+=== BulkCopy 1000 rows, default cap (1M chars), real execution (tx rolled back): 300 calls, 3410.6 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   25%  LOH     837.2     300  System.Char[]
+   24%  LOH     829.3     300  System.String
+   18%  SOH     601.5    1696  System.Char[]
+   12%  LOH     414.7     300  System.Byte[]
+   10%  SOH     324.7     951  LinqToDB.SqlQuery.SqlDataType
+    4%  SOH     149.1     432  System.Text.StringBuilder
+    4%  SOH     142.0     416  System.String
+    2%  SOH      63.5     186  System.Int64
+    1%  SOH      21.1      62  System.Int32
+    0%  SOH       3.8      11  System.Object[]
+    0%  SOH       3.4      10  System.GCMemoryInfoData
+    0%  SOH       2.4       7  SQLitePCL.sqlite3_stmt
+    0%  SOH       2.4       7  MoreEventInfo
+    0%  SOH       1.7       5  System.Diagnostics.Tracing.EventWrittenEventArgs
+    0%  SOH       1.7       5  System.UInt32
+  LOH objects that tipped a sample (size  count):
+       864,184 bytes x 241
+       860,160 bytes x 149
+       851,952 bytes x 145
+       430,112 bytes x 136
+       425,976 bytes x 89
+       426,008 bytes x 61
+  GCs (generation, reason  count):
+    gen0 AllocSmall          12  (40.0 per 1000 calls)
+    gen1 AllocSmall          12  (40.0 per 1000 calls)
+    gen2 AllocLarge         149  (496.7 per 1000 calls)
+
+=== BulkCopy 1000 rows, 40K cap, execution suppressed: 300 calls, 1496.1 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   78%  SOH    1168.4    2888  System.String
+   11%  SOH     169.1     418  System.Char[]
+    3%  LOH      46.5      75  System.Char[]
+    3%  SOH      40.7     115  LinqToDB.SqlQuery.SqlDataType
+    2%  SOH      34.2      96  LinqToDB.Internal.DataProvider.SQLite.SQLiteSqlBuilder
+    2%  SOH      24.3      70  System.Text.StringBuilder
+    0%  SOH       2.1       6  LinqToDB.Data.CommandInfo
+    0%  SOH       1.7       5  System.Object[]
+    0%  SOH       1.4       4  MoreEventInfo
+    0%  SOH       1.1       3  System.RuntimeType[]
+    0%  SOH       1.0       3  System.Int32
+    0%  SOH       0.7       2  Node[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+    0%  SOH       0.7       2  System.Int64
+    0%  SOH       0.7       2  <>c__DisplayClass6_0
+    0%  SOH       0.4       1  System.Type[]
+  LOH objects that tipped a sample (size  count):
+        95,776 bytes x 75
+  GCs (generation, reason  count):
+    gen0 AllocSmall          15  (50.0 per 1000 calls)
+    gen1 AllocSmall           8  (26.7 per 1000 calls)
+    gen2 AllocLarge           4  (13.3 per 1000 calls)
+
+=== BulkCopy 1000 rows, 40K cap, real execution (tx rolled back): 300 calls, 1919.7 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   87%  SOH    1672.9    3255  System.String
+    5%  SOH      90.7     266  System.Text.StringBuilder
+    4%  SOH      69.3     194  System.Char[]
+    2%  LOH      46.5      75  System.Char[]
+    1%  SOH      19.1      46  System.Byte[]
+    0%  SOH       9.0      26  LinqToDB.SqlQuery.SqlDataType
+    0%  SOH       1.7       5  System.Diagnostics.Tracing.EventWrittenEventArgs
+    0%  SOH       1.7       5  SQLitePCL.sqlite3_stmt
+    0%  SOH       1.4       4  MoreEventInfo
+    0%  SOH       1.0       3  System.UInt32
+    0%  SOH       1.0       3  System.UInt64
+    0%  SOH       1.0       3  System.Int64
+    0%  SOH       1.0       3  System.Collections.ObjectModel.ReadOnlyCollection`1[System.Object]
+    0%  SOH       0.7       2  System.Object[]
+    0%  SOH       0.7       2  System.UInt16
+  LOH objects that tipped a sample (size  count):
+        95,776 bytes x 75
+  GCs (generation, reason  count):
+    gen0 AllocSmall          23  (76.7 per 1000 calls)
+    gen1 AllocSmall           9  (30.0 per 1000 calls)
+    gen2 AllocLarge           4  (13.3 per 1000 calls)
+
+=== BulkCopy 1000 rows, 35K cap, execution suppressed: 300 calls, 1466.8 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   60%  SOH     874.2    2351  System.String
+   26%  SOH     381.6    1107  LinqToDB.SqlQuery.SqlDataType
+    6%  SOH      89.7     261  System.Int64
+    3%  SOH      48.3     139  System.Char[]
+    3%  SOH      42.0     118  System.Int32
+    1%  SOH      20.8      60  System.Text.StringBuilder
+    0%  SOH       5.3      15  LinqToDB.Data.CommandInfo
+    0%  SOH       1.4       4  System.Object[]
+    0%  SOH       0.7       2  MoreEventInfo
+    0%  SOH       0.7       2  System.UInt32
+    0%  SOH       0.7       2  System.Diagnostics.Tracing.EventWrittenEventArgs
+    0%  SOH       0.4       1  System.Collections.ObjectModel.ReadOnlyCollection`1[System.Object]
+    0%  SOH       0.3       1  Node[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+    0%  SOH       0.3       1  Tables[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+    0%  SOH       0.3       1  System.UInt64
+  GCs (generation, reason  count):
+    gen0 AllocSmall          18  (60.0 per 1000 calls)
+    gen1 AllocSmall           9  (30.0 per 1000 calls)
+
+=== BulkCopy 1000 rows, 35K cap, real execution (tx rolled back): 300 calls, 1891.2 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   80%  SOH    1512.5    3298  System.String
+    6%  SOH     114.1     315  System.Byte[]
+    6%  SOH     107.4     317  System.Text.StringBuilder
+    5%  SOH      92.9     264  System.Char[]
+    3%  SOH      52.8     151  LinqToDB.SqlQuery.SqlDataType
+    0%  SOH       2.0       6  System.Int64
+    0%  SOH       1.4       4  System.Object[]
+    0%  SOH       1.4       4  System.Diagnostics.Tracing.EventWrittenEventArgs
+    0%  SOH       1.4       4  <>c__DisplayClass6_0
+    0%  SOH       1.1       3  LinqToDB.Data.CommandInfo
+    0%  SOH       1.1       3  MoreEventInfo
+    0%  SOH       0.7       2  System.Collections.ObjectModel.ReadOnlyCollection`1[System.Object]
+    0%  SOH       0.7       2  Node[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+    0%  SOH       0.7       2  System.UInt32
+    0%  SOH       0.7       2  System.IntPtr
+  GCs (generation, reason  count):
+    gen0 AllocSmall          24  (80.0 per 1000 calls)
+    gen1 AllocSmall          10  (33.3 per 1000 calls)
+
+=== Contains 1500 ids, execution suppressed: 3000 calls, 114.6 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   61%  SOH      69.9    1948  System.String
+   25%  SOH      28.1     805  System.Int32
+    5%  SOH       5.7     163  System.Func`2[LinqToDB.Internal.SqlQuery.Visitors.QueryElementVisitor,LinqToDB.Internal.SqlQuery.IQueryElement]
+    2%  SOH       2.3      67  LinqToDB.Internal.SqlQuery.NullabilityContext
+    1%  SOH       1.0      30  VisitorTransformationInfo
+    1%  SOH       0.6      17  System.Int32[]
+    0%  SOH       0.5      13  ColumnAliasMode
+    0%  SOH       0.3      10  LinqToDB.Internal.SqlProvider.OptimizationContext
+    0%  SOH       0.3      10  System.Collections.Generic.Dictionary`2[LinqToDB.Internal.SqlQuery.SqlColumn,System.String]
+    0%  SOH       0.3       8  System.Collections.Generic.Dictionary`2[System.Int32,System.String]
+    0%  SOH       0.3       8  LinqToDB.Internal.SqlQuery.EvaluationContext
+    0%  SOH       0.3       8  Entry[LinqToDB.Internal.SqlQuery.SqlColumn][]
+    0%  SOH       0.2       7  System.ValueTuple`2[LinqToDB.Internal.SqlQuery.ISqlTableSource,System.Boolean][]
+    0%  SOH       0.2       7  System.Collections.Generic.Dictionary`2[LinqToDB.Internal.SqlQuery.SqlExpressionBase,System.String]
+    0%  SOH       0.2       6  Entry[System.ValueTuple`4[LinqToDB.Internal.SqlQuery.SelectQuery,LinqToDB.Internal.SqlQuery.ISqlTableSource,LinqToDB.Internal.SqlQuery.ISqlTableSource,System.Boolean],System.Nullable`1[System.Boolean]][]
+  GCs (generation, reason  count):
+    gen0 AllocSmall          21  (7.0 per 1000 calls)
+
+######## proto sqlitePool=1 l2dBuilder=0 span=0
+Build: PROTOTYPE forks (sqlitePool=True l2dBuilder=False span=False)
+
+=== BulkCopy 1000 rows, default cap (1M chars), execution suppressed: 300 calls, 2991.3 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   28%  LOH     837.0     300  System.Char[]
+   28%  LOH     829.1     300  System.String
+   20%  SOH     600.5    1693  System.Char[]
+   11%  SOH     318.1     931  LinqToDB.SqlQuery.SqlDataType
+    5%  SOH     149.6     432  System.Text.StringBuilder
+    5%  SOH     137.4     402  System.String
+    2%  SOH      74.5     218  System.Int64
+    1%  SOH      24.8      73  System.Int32
+    0%  SOH       4.8      14  System.Object[]
+    0%  SOH       3.1       9  LinqToDB.Data.CommandInfo
+    0%  SOH       2.1       6  MoreEventInfo
+    0%  SOH       1.7       5  System.GCMemoryInfoData
+    0%  SOH       1.4       4  System.UInt32
+    0%  SOH       1.0       3  System.UInt64
+    0%  SOH       1.0       3  Node[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+  LOH objects that tipped a sample (size  count):
+       864,184 bytes x 192
+       860,160 bytes x 98
+       851,952 bytes x 95
+       864,152 bytes x 91
+       860,128 bytes x 49
+       851,920 bytes x 49
+  GCs (generation, reason  count):
+    gen0 AllocSmall          13  (43.3 per 1000 calls)
+    gen1 AllocSmall          11  (36.7 per 1000 calls)
+    gen2 AllocLarge          98  (326.7 per 1000 calls)
+    gen2 AllocSmall           2  (6.7 per 1000 calls)
+
+=== BulkCopy 1000 rows, default cap (1M chars), real execution (tx rolled back): 300 calls, 2993.8 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   28%  LOH     837.2     300  System.Char[]
+   28%  LOH     829.3     300  System.String
+   20%  SOH     589.9    1664  System.Char[]
+   10%  SOH     309.6     905  LinqToDB.SqlQuery.SqlDataType
+    6%  SOH     188.0     543  System.Text.StringBuilder
+    4%  SOH     131.1     382  System.String
+    2%  SOH      68.2     199  System.Int64
+    1%  SOH      19.4      57  System.Int32
+    0%  SOH       4.8      14  System.Object[]
+    0%  SOH       2.1       6  System.GCMemoryInfoData
+    0%  SOH       1.7       5  MoreEventInfo
+    0%  SOH       1.4       4  SQLitePCL.hook_handle
+    0%  SOH       1.4       4  System.Diagnostics.Tracing.EventWrittenEventArgs
+    0%  SOH       1.4       4  LinqToDB.Data.CommandInfo
+    0%  SOH       1.0       3  SQLitePCL.sqlite3_stmt
+  LOH objects that tipped a sample (size  count):
+       864,184 bytes x 236
+       851,952 bytes x 122
+       860,160 bytes x 121
+       864,152 bytes x 57
+       860,128 bytes x 29
+       851,920 bytes x 28
+  GCs (generation, reason  count):
+    gen0 AllocSmall          14  (46.7 per 1000 calls)
+    gen1 AllocSmall          10  (33.3 per 1000 calls)
+    gen2 AllocLarge         110  (366.7 per 1000 calls)
+    gen2 AllocSmall          10  (33.3 per 1000 calls)
+
+=== BulkCopy 1000 rows, 40K cap, execution suppressed: 300 calls, 1496.1 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   78%  SOH    1169.6    2887  System.String
+   12%  SOH     175.6     437  System.Char[]
+    3%  LOH      46.5      75  System.Char[]
+    3%  SOH      39.1     110  LinqToDB.SqlQuery.SqlDataType
+    2%  SOH      36.3     102  LinqToDB.Internal.DataProvider.SQLite.SQLiteSqlBuilder
+    1%  SOH      19.9      57  System.Text.StringBuilder
+    0%  SOH       1.4       4  System.RuntimeType[]
+    0%  SOH       1.4       4  LinqToDB.Data.CommandInfo
+    0%  SOH       1.4       4  MoreEventInfo
+    0%  SOH       0.7       2  System.IntPtr
+    0%  SOH       0.7       2  System.Diagnostics.Tracing.EventWrittenEventArgs
+    0%  SOH       0.7       2  System.Int64
+    0%  SOH       0.4       1  System.Collections.Generic.Dictionary`2[LinqToDB.Internal.SqlQuery.SqlColumn,System.String]
+    0%  SOH       0.4       1  LinqToDB.Internal.DataProvider.MultipleRowsHelper`1[Linq2DbBenchmarks.JournalRow]
+    0%  SOH       0.4       1  System.Linq.Expressions.MethodCallExpression1
+  LOH objects that tipped a sample (size  count):
+        95,800 bytes x 75
+  GCs (generation, reason  count):
+    gen0 AllocSmall          17  (56.7 per 1000 calls)
+    gen1 AllocSmall           6  (20.0 per 1000 calls)
+    gen2 AllocLarge           4  (13.3 per 1000 calls)
+
+=== BulkCopy 1000 rows, 40K cap, real execution (tx rolled back): 300 calls, 1499.7 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   80%  SOH    1201.8    2985  System.String
+   14%  SOH     208.5     522  System.Char[]
+    3%  LOH      46.4      75  System.Char[]
+    1%  SOH      21.0      60  System.Text.StringBuilder
+    1%  SOH      11.6      34  LinqToDB.SqlQuery.SqlDataType
+    0%  SOH       4.8      14  System.Int64
+    0%  SOH       2.8       8  Microsoft.Data.Sqlite.SqliteCommand
+    0%  SOH       1.0       3  System.Int32
+    0%  SOH       0.7       2  System.UInt16
+    0%  SOH       0.4       1  System.Collections.Generic.List`1[System.ValueTuple`2[SQLitePCL.sqlite3_stmt,System.Int32]]
+    0%  SOH       0.3       1  System.Object[]
+    0%  SOH       0.3       1  LinqToDB.Data.CommandInfo
+  LOH objects that tipped a sample (size  count):
+        95,800 bytes x 75
+  GCs (generation, reason  count):
+    gen0 AllocSmall          19  (63.3 per 1000 calls)
+    gen1 AllocSmall           4  (13.3 per 1000 calls)
+    gen2 AllocLarge           4  (13.3 per 1000 calls)
+
+=== BulkCopy 1000 rows, 35K cap, execution suppressed: 300 calls, 1466.8 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   59%  SOH     862.4    2323  System.String
+   27%  SOH     389.6    1129  LinqToDB.SqlQuery.SqlDataType
+    6%  SOH      89.0     259  System.Int64
+    3%  SOH      50.2     142  System.Char[]
+    3%  SOH      40.7     114  System.Int32
+    1%  SOH      21.1      61  System.Text.StringBuilder
+    0%  SOH       4.9      14  LinqToDB.Data.CommandInfo
+    0%  SOH       2.7       8  System.Object[]
+    0%  SOH       1.7       5  System.UInt32
+    0%  SOH       1.0       3  System.Diagnostics.Tracing.EventWrittenEventArgs
+    0%  SOH       1.0       3  MoreEventInfo
+    0%  SOH       1.0       3  Node[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+    0%  SOH       0.7       2  System.IntPtr
+    0%  SOH       0.3       1  System.Collections.ObjectModel.ReadOnlyCollection`1[System.Object]
+    0%  SOH       0.3       1  Tables[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+  GCs (generation, reason  count):
+    gen0 AllocSmall          19  (63.3 per 1000 calls)
+    gen1 AllocSmall           8  (26.7 per 1000 calls)
+
+=== BulkCopy 1000 rows, 35K cap, real execution (tx rolled back): 300 calls, 1470.8 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   67%  SOH     992.2    2687  System.String
+   18%  SOH     262.7     753  LinqToDB.SqlQuery.SqlDataType
+    5%  SOH      76.3     220  System.Text.StringBuilder
+    4%  SOH      52.9     157  System.Int64
+    2%  SOH      35.6     100  <PrepareAndEnumerateStatements>d__69
+    2%  SOH      32.2      86  System.Char[]
+    1%  SOH       7.4      21  System.Int32
+    0%  SOH       4.2      12  LinqToDB.Data.CommandInfo
+    0%  SOH       1.7       5  System.UInt32
+    0%  SOH       1.4       4  System.Diagnostics.Tracing.EventWrittenEventArgs
+    0%  SOH       1.1       3  Microsoft.Data.Sqlite.SqliteDataReader
+    0%  SOH       1.1       3  System.Object[]
+    0%  SOH       1.0       3  MoreEventInfo
+    0%  SOH       0.4       1  System.UInt64
+    0%  SOH       0.3       1  SQLitePCL.sqlite3_stmt
+  GCs (generation, reason  count):
+    gen0 AllocSmall          19  (63.3 per 1000 calls)
+    gen1 AllocSmall           8  (26.7 per 1000 calls)
+
+=== Contains 1500 ids, execution suppressed: 3000 calls, 114.5 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   63%  SOH      72.5    2016  System.String
+   23%  SOH      26.1     749  System.Int32
+    4%  SOH       5.1     147  System.Func`2[LinqToDB.Internal.SqlQuery.Visitors.QueryElementVisitor,LinqToDB.Internal.SqlQuery.IQueryElement]
+    2%  SOH       2.1      61  LinqToDB.Internal.SqlQuery.NullabilityContext
+    1%  SOH       1.2      34  VisitorTransformationInfo
+    0%  SOH       0.5      14  System.Int32[]
+    0%  SOH       0.4      12  Entry[System.ValueTuple`4[LinqToDB.Internal.SqlQuery.SelectQuery,LinqToDB.Internal.SqlQuery.ISqlTableSource,LinqToDB.Internal.SqlQuery.ISqlTableSource,System.Boolean],System.Nullable`1[System.Boolean]][]
+    0%  SOH       0.3       9  System.Collections.Generic.Dictionary`2[LinqToDB.Internal.SqlQuery.SqlColumn,System.String]
+    0%  SOH       0.3       8  System.Collections.Generic.Dictionary`2[LinqToDB.Internal.SqlQuery.SqlExpressionBase,System.String]
+    0%  SOH       0.3       8  System.Collections.Generic.HashSet`1[System.String]
+    0%  SOH       0.3       8  ColumnAliasMode
+    0%  SOH       0.2       7  System.ValueTuple`2[LinqToDB.Internal.SqlQuery.ISqlTableSource,System.Boolean][]
+    0%  SOH       0.2       7  Entry[LinqToDB.Internal.SqlQuery.SqlColumn][]
+    0%  SOH       0.2       6  LinqToDB.Internal.SqlProvider.SqlExpressionOptimizerVisitor
+    0%  SOH       0.2       6  LinqToDB.Internal.SqlProvider.OptimizationContext
+  GCs (generation, reason  count):
+    gen0 AllocSmall          21  (7.0 per 1000 calls)
+
+######## proto sqlitePool=1 l2dBuilder=1 span=0
+Build: PROTOTYPE forks (sqlitePool=True l2dBuilder=True span=False)
+
+=== BulkCopy 1000 rows, default cap (1M chars), execution suppressed: 300 calls, 1298.3 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   64%  LOH     830.6     300  System.String
+   19%  SOH     241.5     700  LinqToDB.SqlQuery.SqlDataType
+    9%  SOH     116.9     339  System.String
+    6%  SOH      75.2     218  System.Int64
+    2%  SOH      20.7      60  System.Int32
+    0%  SOH       3.1       9  System.Object[]
+    0%  SOH       2.7       8  System.GCMemoryInfoData
+    0%  SOH       2.1       6  LinqToDB.Data.CommandInfo
+    0%  SOH       0.7       2  System.Diagnostics.Tracing.EventWrittenEventArgs
+    0%  SOH       0.7       2  System.UInt64
+    0%  SOH       0.7       2  System.Collections.ObjectModel.ReadOnlyCollection`1[System.Object]
+    0%  SOH       0.3       1  System.Func`3[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64],System.ValueTuple`2[System.Int64,System.Int64]]
+    0%  SOH       0.3       1  System.Collections.Generic.Dictionary`2[LinqToDB.Internal.SqlQuery.SqlExpressionBase,System.String]
+    0%  SOH       0.3       1  System.Action`1[LinqToDB.Internal.DataProvider.MultipleRowsHelper]
+    0%  SOH       0.3       1  System.Type[]
+  LOH objects that tipped a sample (size  count):
+       851,952 bytes x 118
+       860,160 bytes x 112
+       860,128 bytes x 28
+       851,920 bytes x 28
+       860,136 bytes x 10
+       851,928 bytes x 4
+  GCs (generation, reason  count):
+    gen0 AllocSmall           8  (26.7 per 1000 calls)
+    gen2 AllocLarge          56  (186.7 per 1000 calls)
+    gen2 AllocSmall           3  (10.0 per 1000 calls)
+
+=== BulkCopy 1000 rows, default cap (1M chars), real execution (tx rolled back): 300 calls, 1301.1 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   64%  LOH     830.8     300  System.String
+   19%  SOH     252.6     732  LinqToDB.SqlQuery.SqlDataType
+    9%  SOH     115.4     335  System.String
+    5%  SOH      65.5     190  System.Int64
+    2%  SOH      22.1      64  System.Int32
+    0%  SOH       2.4       7  System.Object[]
+    0%  SOH       2.4       7  LinqToDB.Data.CommandInfo
+    0%  SOH       1.7       5  MoreEventInfo
+    0%  SOH       1.4       4  System.GCMemoryInfoData
+    0%  SOH       0.7       2  <GetStatements>d__59
+    0%  SOH       0.7       2  System.IntPtr
+    0%  SOH       0.7       2  <PrepareAndEnumerateStatements>d__69
+    0%  SOH       0.3       1  SQLitePCL.sqlite3_stmt
+    0%  SOH       0.3       1  System.Collections.Generic.List`1[LinqToDB.Data.DataParameter]
+    0%  SOH       0.3       1  System.ValueTuple`2[SQLitePCL.sqlite3_stmt,System.Int32][]
+  LOH objects that tipped a sample (size  count):
+       851,952 bytes x 115
+       860,160 bytes x 101
+       860,128 bytes x 29
+       851,920 bytes x 29
+       860,136 bytes x 20
+       851,928 bytes x 6
+  GCs (generation, reason  count):
+    gen0 AllocSmall           8  (26.7 per 1000 calls)
+    gen2 AllocLarge          58  (193.3 per 1000 calls)
+
+=== BulkCopy 1000 rows, 40K cap, execution suppressed: 300 calls, 1307.2 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   95%  SOH    1243.1    3136  System.String
+    3%  SOH      35.0     100  LinqToDB.SqlQuery.SqlDataType
+    1%  SOH       9.4      27  System.Int64
+    0%  SOH       2.1       6  LinqToDB.Internal.DataProvider.SQLite.SQLiteSqlBuilder
+    0%  SOH       1.8       5  LinqToDB.Mapping.ColumnDescriptor[]
+    0%  SOH       1.8       5  <>c__DisplayClass0_0
+    0%  SOH       1.8       5  System.RuntimeType[]
+    0%  SOH       1.7       5  System.Int32
+    0%  SOH       1.1       3  ArraySelectIterator`2[LinqToDB.Mapping.ColumnDescriptor,LinqToDB.DbDataType]
+    0%  SOH       1.0       3  Node[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+    0%  SOH       0.7       2  System.Linq.Expressions.MethodCallExpression1
+    0%  SOH       0.7       2  System.Collections.Generic.Dictionary`2[LinqToDB.Internal.SqlQuery.SqlExpressionBase,System.String]
+    0%  SOH       0.7       2  System.IntPtr
+    0%  SOH       0.7       2  System.UInt64
+    0%  SOH       0.7       2  LinqToDB.Data.CommandInfo
+  GCs (generation, reason  count):
+    gen0 AllocSmall          24  (80.0 per 1000 calls)
+
+=== BulkCopy 1000 rows, 40K cap, real execution (tx rolled back): 300 calls, 1310.8 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   96%  SOH    1252.2    3152  System.String
+    3%  SOH      35.8     103  LinqToDB.SqlQuery.SqlDataType
+    1%  SOH      10.1      29  System.Int64
+    0%  SOH       2.8       8  Microsoft.Data.Sqlite.SqliteCommand
+    0%  SOH       2.1       6  System.Int32
+    0%  SOH       1.4       4  <GetStatements>d__59
+    0%  SOH       0.7       2  SQLitePCL.sqlite3_stmt
+    0%  SOH       0.7       2  LinqToDB.Data.CommandInfo
+    0%  SOH       0.7       2  Microsoft.Data.Sqlite.SqliteDataReader
+    0%  SOH       0.7       2  Node[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+    0%  SOH       0.4       1  System.WeakReference`1[Microsoft.Data.Sqlite.SqliteCommand]
+    0%  SOH       0.4       1  SQLitePCL.delegate_rollback
+    0%  SOH       0.4       1  System.Object[]
+    0%  SOH       0.4       1  System.Diagnostics.Stopwatch
+    0%  SOH       0.4       1  System.UInt32
+  GCs (generation, reason  count):
+    gen0 AllocSmall          24  (80.0 per 1000 calls)
+
+=== BulkCopy 1000 rows, 35K cap, execution suppressed: 300 calls, 1309.0 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   70%  SOH     917.6    2513  System.String
+   22%  SOH     284.9     799  LinqToDB.SqlQuery.SqlDataType
+    5%  SOH      70.6     198  System.Int64
+    2%  SOH      29.2      82  System.Int32
+    0%  SOH       2.1       6  LinqToDB.Data.CommandInfo
+    0%  SOH       1.8       5  System.Object[]
+    0%  SOH       0.7       2  Node[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+    0%  SOH       0.7       2  MoreEventInfo
+    0%  SOH       0.7       2  <>c__DisplayClass6_0
+    0%  SOH       0.4       1  System.UInt32
+    0%  SOH       0.4       1  System.UInt64
+  GCs (generation, reason  count):
+    gen0 AllocSmall          24  (80.0 per 1000 calls)
+
+=== BulkCopy 1000 rows, 35K cap, real execution (tx rolled back): 300 calls, 1313.1 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   71%  SOH     930.8    2536  System.String
+   21%  SOH     277.9     780  LinqToDB.SqlQuery.SqlDataType
+    6%  SOH      75.9     213  System.Int64
+    2%  SOH      22.1      62  System.Int32
+    0%  SOH       1.8       5  LinqToDB.Data.CommandInfo
+    0%  SOH       1.4       4  System.Object[]
+    0%  SOH       0.7       2  System.UInt16
+    0%  SOH       0.4       1  Node[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+    0%  SOH       0.4       1  <GetStatements>d__59
+    0%  SOH       0.4       1  <PrepareAndEnumerateStatements>d__69
+    0%  SOH       0.4       1  System.UInt64
+    0%  SOH       0.4       1  System.UInt32
+    0%  SOH       0.3       1  System.IntPtr
+    0%  SOH       0.3       1  Microsoft.Data.Sqlite.SqliteDataReader
+  GCs (generation, reason  count):
+    gen0 AllocSmall          24  (80.0 per 1000 calls)
+
+=== Contains 1500 ids, execution suppressed: 3000 calls, 114.5 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   63%  SOH      72.4    2021  System.String
+   22%  SOH      25.5     731  System.Int32
+    5%  SOH       6.1     174  System.Func`2[LinqToDB.Internal.SqlQuery.Visitors.QueryElementVisitor,LinqToDB.Internal.SqlQuery.IQueryElement]
+    2%  SOH       2.6      75  LinqToDB.Internal.SqlQuery.NullabilityContext
+    1%  SOH       0.9      27  VisitorTransformationInfo
+    0%  SOH       0.5      14  System.Int32[]
+    0%  SOH       0.4      12  LinqToDB.Internal.SqlProvider.OptimizationContext
+    0%  SOH       0.3       9  System.Collections.Generic.Dictionary`2[LinqToDB.Internal.SqlQuery.SqlColumn,System.String]
+    0%  SOH       0.2       7  System.ValueTuple`2[LinqToDB.Internal.SqlQuery.ISqlTableSource,System.Boolean][]
+    0%  SOH       0.2       6  CastICollectionIterator`1[System.Object]
+    0%  SOH       0.2       6  LinqToDB.Internal.SqlProvider.SqlExpressionOptimizerVisitor
+    0%  SOH       0.2       6  ColumnAliasMode
+    0%  SOH       0.2       6  Entry[LinqToDB.Internal.SqlQuery.SqlColumn][]
+    0%  SOH       0.2       6  System.Collections.Generic.HashSet`1[LinqToDB.Internal.SqlQuery.SqlTableSource]
+    0%  SOH       0.2       5  LinqToDB.Internal.Common.StackGuard
+  GCs (generation, reason  count):
+    gen0 AllocSmall          21  (7.0 per 1000 calls)
+
+######## proto sqlitePool=1 l2dBuilder=1 span=1
+Build: PROTOTYPE forks (sqlitePool=True l2dBuilder=True span=True)
+
+=== BulkCopy 1000 rows, default cap (1M chars), execution suppressed: 300 calls, 462.2 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   55%  SOH     254.7     740  LinqToDB.SqlQuery.SqlDataType
+   25%  SOH     116.0     337  System.String
+   14%  SOH      63.3     184  System.Int64
+    4%  SOH      20.3      59  System.Int32
+    0%  SOH       0.7       2  System.Func`2[LinqToDB.Mapping.ColumnDescriptor,System.Boolean]
+    0%  SOH       0.7       2  System.IntPtr
+    0%  SOH       0.7       2  LinqToDB.DbDataType[]
+    0%  SOH       0.7       2  System.Object[]
+    0%  SOH       0.3       1  System.Collections.Concurrent.CDSCollectionETWBCLProvider
+    0%  SOH       0.3       1  <>c__DisplayClass0_0
+    0%  SOH       0.3       1  LinqToDB.Internal.SqlQuery.SqlTable
+    0%  SOH       0.3       1  LinqToDB.Internal.SqlQuery.SqlField
+    0%  SOH       0.3       1  System.Collections.ObjectModel.ReadOnlyCollection`1[System.Object]
+    0%  SOH       0.3       1  System.UInt32
+    0%  SOH       0.3       1  LinqToDB.Internal.Linq.Table`1[Linq2DbBenchmarks.JournalRow]
+  GCs (generation, reason  count):
+    gen0 AllocSmall           8  (26.7 per 1000 calls)
+
+=== BulkCopy 1000 rows, default cap (1M chars), real execution (tx rolled back): 300 calls, 463.6 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   54%  SOH     249.0     723  LinqToDB.SqlQuery.SqlDataType
+   25%  SOH     116.8     339  System.String
+   15%  SOH      70.9     206  System.Int64
+    4%  SOH      19.6      57  System.Int32
+    0%  SOH       1.0       3  System.Collections.ObjectModel.ReadOnlyCollection`1[System.Object]
+    0%  SOH       1.0       3  System.Object[]
+    0%  SOH       0.7       2  LinqToDB.DbDataType[]
+    0%  SOH       0.7       2  System.Diagnostics.Tracing.EventWrittenEventArgs
+    0%  SOH       0.7       2  System.UInt64
+    0%  SOH       0.3       1  System.Collections.Generic.Dictionary`2[LinqToDB.Internal.SqlQuery.SqlExpressionBase,System.String]
+    0%  SOH       0.3       1  LinqToDB.Internal.Async.ReflectedAsyncDbTransaction
+    0%  SOH       0.3       1  Microsoft.Data.Sqlite.SqliteDataReader
+    0%  SOH       0.3       1  <GetStatements>d__59
+    0%  SOH       0.3       1  LinqToDB.Internal.DataProvider.SQLite.SQLiteSqlBuilder
+    0%  SOH       0.3       1  System.Collections.Generic.List`1[System.ValueTuple`2[SQLitePCL.sqlite3_stmt,System.Int32]]
+  GCs (generation, reason  count):
+    gen0 AllocSmall           8  (26.7 per 1000 calls)
+
+=== BulkCopy 1000 rows, 40K cap, execution suppressed: 300 calls, 467.8 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   53%  SOH     249.6     724  LinqToDB.SqlQuery.SqlDataType
+   23%  SOH     109.3     317  System.String
+   17%  SOH      77.6     225  System.Int64
+    5%  SOH      21.4      62  System.Int32
+    0%  SOH       1.0       3  System.Action`1[LinqToDB.Internal.DataProvider.MultipleRowsHelper]
+    0%  SOH       0.7       2  LinqToDB.Internal.SqlQuery.SqlField
+    0%  SOH       0.7       2  System.Threading.Lock
+    0%  SOH       0.7       2  LinqToDB.Data.CommandInfo
+    0%  SOH       0.7       2  LinqToDB.Internal.DataProvider.SQLite.SQLiteSqlBuilder
+    0%  SOH       0.7       2  System.Collections.Generic.Dictionary`2[System.String,LinqToDB.Internal.SqlQuery.SqlField]
+    0%  SOH       0.7       2  LinqToDB.DbDataType[]
+    0%  SOH       0.7       2  MoreEventInfo
+    0%  SOH       0.3       1  System.RuntimeType[]
+    0%  SOH       0.3       1  System.Func`2[LinqToDB.Mapping.ColumnDescriptor,System.Boolean]
+    0%  SOH       0.3       1  System.Object[]
+  GCs (generation, reason  count):
+    gen0 AllocSmall           8  (26.7 per 1000 calls)
+
+=== BulkCopy 1000 rows, 40K cap, real execution (tx rolled back): 300 calls, 471.4 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   53%  SOH     249.0     723  LinqToDB.SqlQuery.SqlDataType
+   24%  SOH     114.7     333  System.String
+   16%  SOH      74.7     217  System.Int64
+    5%  SOH      22.4      65  System.Int32
+    0%  SOH       1.0       3  System.Object[]
+    0%  SOH       1.0       3  Node[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+    0%  SOH       1.0       3  Microsoft.Data.Sqlite.SqliteDataReader
+    0%  SOH       0.7       2  LinqToDB.DbDataType[]
+    0%  SOH       0.7       2  LinqToDB.Internal.SqlQuery.NullabilityContext
+    0%  SOH       0.7       2  MoreEventInfo
+    0%  SOH       0.7       2  <PrepareAndEnumerateStatements>d__69
+    0%  SOH       0.7       2  System.UInt32
+    0%  SOH       0.3       1  Microsoft.Data.Sqlite.SqliteCommand
+    0%  SOH       0.3       1  LinqToDB.Data.CommandInfo
+    0%  SOH       0.3       1  LinqToDB.Data.BulkCopyRowsCopied
+  GCs (generation, reason  count):
+    gen0 AllocSmall           8  (26.7 per 1000 calls)
+
+=== BulkCopy 1000 rows, 35K cap, execution suppressed: 300 calls, 468.9 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   52%  SOH     244.6     710  LinqToDB.SqlQuery.SqlDataType
+   24%  SOH     110.6     321  System.String
+   16%  SOH      74.4     216  System.Int64
+    7%  SOH      32.0      93  System.Int32
+    0%  SOH       1.7       5  LinqToDB.Data.CommandInfo
+    0%  SOH       0.7       2  System.Collections.ObjectModel.ReadOnlyCollection`1[System.Object]
+    0%  SOH       0.7       2  System.Action`1[LinqToDB.Internal.DataProvider.MultipleRowsHelper]
+    0%  SOH       0.3       1  System.Object
+    0%  SOH       0.3       1  System.Collections.Generic.Dictionary`2[LinqToDB.Internal.SqlQuery.SqlColumn,System.String]
+    0%  SOH       0.3       1  System.Threading.Lock
+    0%  SOH       0.3       1  LinqToDB.Internal.DataProvider.SQLite.SQLiteSqlBuilder
+    0%  SOH       0.3       1  System.Func`2[LinqToDB.Mapping.ColumnDescriptor,System.Boolean]
+    0%  SOH       0.3       1  System.IntPtr
+    0%  SOH       0.3       1  LinqToDB.DbDataType[]
+    0%  SOH       0.3       1  System.Object[]
+  GCs (generation, reason  count):
+    gen0 AllocSmall           8  (26.7 per 1000 calls)
+
+=== BulkCopy 1000 rows, 35K cap, real execution (tx rolled back): 300 calls, 473.0 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   52%  SOH     246.3     715  LinqToDB.SqlQuery.SqlDataType
+   23%  SOH     108.9     316  System.String
+   17%  SOH      78.2     227  System.Int64
+    6%  SOH      29.6      86  System.Int32
+    0%  SOH       1.4       4  MoreEventInfo
+    0%  SOH       0.7       2  SQLitePCL.sqlite3_stmt
+    0%  SOH       0.7       2  LinqToDB.Data.CommandInfo
+    0%  SOH       0.7       2  LinqToDB.DbDataType[]
+    0%  SOH       0.7       2  System.Diagnostics.Tracing.EventWrittenEventArgs
+    0%  SOH       0.7       2  Node[System.ValueTuple`2[System.String,System.String],System.ValueTuple`2[System.Int64,System.Int64]]
+    0%  SOH       0.7       2  Microsoft.Data.Sqlite.SqliteDataReader
+    0%  SOH       0.7       2  LinqToDB.Internal.SqlQuery.SqlTable
+    0%  SOH       0.3       1  SQLitePCL.hook_handle
+    0%  SOH       0.3       1  System.IntPtr
+    0%  SOH       0.3       1  <GetStatements>d__59
+  GCs (generation, reason  count):
+    gen0 AllocSmall           8  (26.7 per 1000 calls)
+
+=== Contains 1500 ids, execution suppressed: 3000 calls, 114.5 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   63%  SOH      71.8    1998  System.String
+   23%  SOH      26.8     767  System.Int32
+    5%  SOH       5.8     168  System.Func`2[LinqToDB.Internal.SqlQuery.Visitors.QueryElementVisitor,LinqToDB.Internal.SqlQuery.IQueryElement]
+    2%  SOH       2.5      72  LinqToDB.Internal.SqlQuery.NullabilityContext
+    1%  SOH       0.8      23  VisitorTransformationInfo
+    0%  SOH       0.5      15  System.Collections.Generic.Dictionary`2[LinqToDB.Internal.SqlQuery.SqlColumn,System.String]
+    0%  SOH       0.4      11  System.Collections.Generic.Dictionary`2[LinqToDB.Internal.SqlQuery.SqlExpressionBase,System.String]
+    0%  SOH       0.4      11  LinqToDB.Internal.SqlProvider.SqlExpressionOptimizerVisitor
+    0%  SOH       0.3      10  LinqToDB.Internal.SqlProvider.OptimizationContext
+    0%  SOH       0.3       8  System.Int32[]
+    0%  SOH       0.3       8  ColumnAliasMode
+    0%  SOH       0.2       7  Entry[LinqToDB.Internal.SqlQuery.SqlColumn][]
+    0%  SOH       0.2       5  Entry[System.ValueTuple`4[LinqToDB.Internal.SqlQuery.SelectQuery,LinqToDB.Internal.SqlQuery.ISqlTableSource,LinqToDB.Internal.SqlQuery.ISqlTableSource,System.Boolean],System.Nullable`1[System.Boolean]][]
+    0%  SOH       0.2       5  System.IntPtr
+    0%  SOH       0.2       5  System.Object[]
+  GCs (generation, reason  count):
+    gen0 AllocSmall          21  (7.0 per 1000 calls)
+
