@@ -1,0 +1,42 @@
+=== EF SaveChanges 1000 rows (sync, rolled back): 150 calls, 12566.1 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   10%  SOH    1196.6    1781  System.String
+    8%  SOH    1005.2    1496  Microsoft.EntityFrameworkCore.Update.ColumnModification
+    8%  SOH     979.1    1457  System.Char[]
+    4%  SOH     521.2     776  System.Int64
+    4%  SOH     450.1     670  Microsoft.Data.Sqlite.SqliteParameterBinder
+    4%  SOH     446.1     664  Microsoft.Data.Sqlite.SqliteParameter
+    3%  SOH     421.8     628  System.Byte[]
+    3%  SOH     335.9     500  Microsoft.EntityFrameworkCore.Storage.Internal.TypeMappedRelationalParameter
+    2%  SOH     304.4     453  System.Text.StringBuilder
+    2%  SOH     278.8     415  Microsoft.EntityFrameworkCore.Diagnostics.CommandEndEventData
+    2%  SOH     248.7     370  Microsoft.EntityFrameworkCore.Update.IColumnModification[]
+    2%  SOH     235.9     351  Entry[System.String,System.Object][]
+    2%  SOH     231.8     345  <>c__DisplayClass19_0
+    2%  SOH     206.1     308  System.Int32[]
+    1%  SOH     162.3     220  Entry[System.Object,Microsoft.EntityFrameworkCore.ChangeTracking.Internal.InternalEntityEntry][]
+  GCs (generation, reason  count):
+    gen0 AllocSmall          31  (206.7 per 1000 calls)
+    gen1 AllocSmall          88  (586.7 per 1000 calls)
+
+=== EF SaveChanges 100 rows (sync, rolled back): 1500 calls, 1287.9 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   10%  SOH     129.3    1923  System.String
+    8%  SOH     107.8    1603  System.Char[]
+    8%  SOH      96.9    1441  Microsoft.EntityFrameworkCore.Update.ColumnModification
+    4%  SOH      51.9     772  System.Int64
+    3%  SOH      40.9     608  System.Byte[]
+    3%  SOH      40.7     605  Microsoft.Data.Sqlite.SqliteParameterBinder
+    3%  SOH      38.7     576  Microsoft.Data.Sqlite.SqliteParameter
+    3%  SOH      34.3     510  Microsoft.EntityFrameworkCore.Storage.Internal.TypeMappedRelationalParameter
+    2%  SOH      31.7     471  System.Text.StringBuilder
+    2%  SOH      26.4     393  Entry[System.String,System.Object][]
+    2%  SOH      25.1     374  Microsoft.EntityFrameworkCore.Diagnostics.CommandEndEventData
+    2%  SOH      24.5     365  <>c__DisplayClass19_0
+    2%  SOH      24.3     362  Microsoft.EntityFrameworkCore.Update.IColumnModification[]
+    2%  SOH      22.4     333  System.Int32[]
+    1%  SOH      16.9     252  System.SZGenericArrayEnumerator`1[Microsoft.EntityFrameworkCore.Metadata.IProperty]
+  GCs (generation, reason  count):
+    gen0 AllocSmall          79  (52.7 per 1000 calls)
+    gen1 AllocSmall          43  (28.7 per 1000 calls)
+
