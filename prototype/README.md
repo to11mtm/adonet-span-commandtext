@@ -10,6 +10,7 @@ PROTOTYPE ONLY. These are local forks for measurement and aren't meant to be ups
 | `efcore-sqlite/` | Sparse clone of dotnet/efcore at tag **v10.0.12** (just `src/Microsoft.Data.Sqlite.Core`), branch `proto/span-commandtext`. |
 | `Microsoft.Data.Sqlite.Proto/` | Builds the `efcore-sqlite` sources as `Microsoft.Data.Sqlite.dll` (analyzers off), so linq2db loads it instead of the package. |
 | `linq2db/` | Clone of linq2db at tag **v6.5.1**, branch `proto/span-commandtext`. `Directory.Build.props` is changed to build net10.0 only. Sync and async MultipleRows paths are patched. |
+| `EFCore.Relational.Proto/` | Builds `src/EFCore.Relational` from the `efcore-sqlite` clone as `Microsoft.EntityFrameworkCore.Relational.dll` 10.0.12.0, delay-signed with EF's public key (`keys/`, extracted from the shipped DLL) so the unmodified EFCore.Sqlite package binds to it. Switch `PROTO_EF_SPAN`. |
 | `npgsql/` | Clone of npgsql at tag **v10.0.3**, branch `proto/span-commandtext`. net10.0 only. NuGet-audit warnings for two build-time-only packages that v10.0.3 pins (Scriban in the source generator, SourceLink's Git tasks) don't fail the build. |
 | `bench-ondisk/`, `bench-postgres/` | BenchmarkDotNet runs for on-disk SQLite and PostgreSQL. |
 | `patches/` | `git diff` of each fork. |

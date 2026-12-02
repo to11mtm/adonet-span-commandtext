@@ -9,6 +9,9 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Microsoft.Data.Sqlite</AssemblyName>
+    <!-- Same assembly version as the package, so EFCore.Sqlite (compiled against 10.0.12.0) binds to this build. -->
+    <AssemblyVersion>10.0.12.0</AssemblyVersion>
+    <FileVersion>10.0.12.0</FileVersion>
     <RootNamespace>Microsoft.Data.Sqlite</RootNamespace>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
@@ -22,6 +25,16 @@
     <RunAnalyzers>false</RunAnalyzers>
     <SourceRoot>..\efcore-sqlite\src\Microsoft.Data.Sqlite.Core\</SourceRoot>
   </PropertyGroup>
+
+  <!-- Delay-signed with the public key of the shipped EF/Microsoft.Data.Sqlite assemblies (extracted from the NuGet
+       package's DLL; public key only), so the assembly identity (PublicKeyToken adb9793829ddae60) matches what the
+       unmodified EFCore.Sqlite package was compiled against. .NET doesn't verify strong-name signatures at load time. -->
+  <PropertyGroup>
+    <SignAssembly>true</SignAssembly>
+    <DelaySign>true</DelaySign>
+    <AssemblyOriginatorKeyFile>..\keys\efcore-adb9793829ddae60.publickey</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+
 
   <ItemGroup>
     <Compile Include="$(SourceRoot)**\*.cs" Exclude="$(SourceRoot)Properties\InternalsVisibleTo.cs" />

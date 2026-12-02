@@ -102,10 +102,16 @@ public sealed class Harness : IDisposable
     public const int RowCount = 10_000;
 
     private readonly SqliteConnection _connection;
+    private readonly bool _interceptors;
     private readonly Dictionary<Mode, (BenchContext Context, CapturingInterceptor Interceptor)> _contexts = new();
 
-    public Harness()
+    /// <param name="interceptors">
+    /// False builds the contexts without the capturing interceptor. Any interceptor makes EF build the log text and
+    /// event data for every command, so real-world allocation is only visible without one.
+    /// </param>
+    public Harness(bool interceptors = true)
     {
+        _interceptors = interceptors;
         _connection = new SqliteConnection("Data Source=:memory:");
         _connection.Open();
 
@@ -138,7 +144,7 @@ public sealed class Harness : IDisposable
         => new(new DbContextOptionsBuilder<BenchContext>()
             .UseSqlite(_connection, o => o.UseParameterizedCollectionMode(translation))
             .EnableServiceProviderCaching(false)
-            .AddInterceptors(interceptor)
+            .AddInterceptors(_interceptors ? [interceptor] : [])
             .Options);
 
     public (BenchContext Context, CapturingInterceptor Interceptor) Get(Mode mode) => _contexts[mode];

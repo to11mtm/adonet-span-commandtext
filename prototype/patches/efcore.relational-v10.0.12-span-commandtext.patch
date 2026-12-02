@@ -1,0 +1,236 @@
+diff --git a/src/EFCore.Relational/Query/Internal/RelationalCommandCache.cs b/src/EFCore.Relational/Query/Internal/RelationalCommandCache.cs
+index 8184f7e..526e708 100644
+--- a/src/EFCore.Relational/Query/Internal/RelationalCommandCache.cs
++++ b/src/EFCore.Relational/Query/Internal/RelationalCommandCache.cs
+@@ -72,7 +72,10 @@ public virtual IRelationalCommandTemplate GetRelationalCommandTemplate(Dictionar
+                 {
+                     var queryExpression = _relationalParameterBasedSqlProcessor.Process(
+                         _queryExpression, parameters, out var canCache);
+-                    relationalCommandTemplate = _querySqlGeneratorFactory.Create().GetCommand(queryExpression);
++                    // PROTOTYPE (span CommandText): SQL that won't be cached is built for a single use (pooled text).
++                    relationalCommandTemplate = canCache
++                        ? _querySqlGeneratorFactory.Create().GetCommand(queryExpression)
++                        : _querySqlGeneratorFactory.Create().GetCommandForSingleUse(queryExpression);
+ 
+                     if (canCache)
+                     {
+diff --git a/src/EFCore.Relational/Query/QuerySqlGenerator.cs b/src/EFCore.Relational/Query/QuerySqlGenerator.cs
+index 34d79d6..0e8ac76 100644
+--- a/src/EFCore.Relational/Query/QuerySqlGenerator.cs
++++ b/src/EFCore.Relational/Query/QuerySqlGenerator.cs
+@@ -55,6 +55,20 @@ public virtual IRelationalCommand GetCommand(Expression queryExpression)
+         return _relationalCommandBuilder.Build();
+     }
+ 
++    /// <summary>
++    ///     PROTOTYPE (span CommandText): like <see cref="GetCommand" />, for a command that won't be cached.
++    /// </summary>
++    public virtual IRelationalCommand GetCommandForSingleUse(Expression queryExpression)
++    {
++        _relationalCommandBuilder = _relationalCommandBuilderFactory.Create();
++
++        GenerateRootCommand(queryExpression);
++
++        return _relationalCommandBuilder is RelationalCommandBuilder builder
++            ? builder.BuildForSingleUse()
++            : _relationalCommandBuilder.Build();
++    }
++
+     /// <summary>
+     ///     Generates the command for the given top-level query expression. This allows providers to intercept if an expression
+     ///     requires different processing when it is at top-level.
+diff --git a/src/EFCore.Relational/Storage/ProtoPooledCommandText.cs b/src/EFCore.Relational/Storage/ProtoPooledCommandText.cs
+new file mode 100644
+index 0000000..462acee
+--- /dev/null
++++ b/src/EFCore.Relational/Storage/ProtoPooledCommandText.cs
+@@ -0,0 +1,51 @@
++// PROTOTYPE (span CommandText): not part of EF Core.
++
++using System.Buffers;
++using System.Runtime.CompilerServices;
++using System.Text;
++
++namespace Microsoft.EntityFrameworkCore.Storage;
++
++/// <summary>
++/// PROTOTYPE: command text held in a buffer rented from <see cref="ArrayPool{T}"/>, for commands EF uses once and
++/// doesn't cache. Whoever owns it returns it with <see cref="Return"/>.
++/// </summary>
++internal sealed class ProtoPooledCommandText
++{
++    private char[]? _buffer;
++    private readonly int _length;
++
++    private ProtoPooledCommandText(char[] buffer, int length)
++    {
++        _buffer = buffer;
++        _length = length;
++    }
++
++    public ReadOnlySpan<char> Span
++        => (_buffer ?? throw new InvalidOperationException("PROTOTYPE: pooled command text used after it was returned.")).AsSpan(0, _length);
++
++    public override string ToString()
++        => new(Span);
++
++    public void Return()
++    {
++        if (_buffer is { } buffer)
++        {
++            _buffer = null;
++            ArrayPool<char>.Shared.Return(buffer);
++        }
++    }
++
++    public static ProtoPooledCommandText From(IndentedStringBuilder builder)
++    {
++        var stringBuilder = InnerBuilder(builder);
++        var buffer = ArrayPool<char>.Shared.Rent(Math.Max(1, stringBuilder.Length));
++        stringBuilder.CopyTo(0, buffer.AsSpan(), stringBuilder.Length);
++        return new ProtoPooledCommandText(buffer, stringBuilder.Length);
++    }
++
++    // IndentedStringBuilder lives in Microsoft.EntityFrameworkCore.dll and doesn't expose its StringBuilder; a real
++    // change would add a CopyTo/GetChunks API to it instead of this accessor.
++    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_stringBuilder")]
++    private static extern ref StringBuilder InnerBuilder(IndentedStringBuilder builder);
++}
+diff --git a/src/EFCore.Relational/Storage/RelationalCommand.cs b/src/EFCore.Relational/Storage/RelationalCommand.cs
+index 20e81d2..95421e8 100644
+--- a/src/EFCore.Relational/Storage/RelationalCommand.cs
++++ b/src/EFCore.Relational/Storage/RelationalCommand.cs
+@@ -47,6 +47,33 @@ public class RelationalCommand : IRelationalCommand
+         Parameters = parameters;
+     }
+ 
++    // PROTOTYPE (span CommandText): a single-use command built by RelationalCommandBuilder.BuildForSingleUse.
++    internal RelationalCommand(
++        RelationalCommandBuilderDependencies dependencies,
++        ProtoPooledCommandText commandText,
++        ProtoPooledCommandText? logCommandText,
++        IReadOnlyList<IRelationalParameter> parameters)
++    {
++        Dependencies = dependencies;
++        _pooledCommandText = commandText;
++        _pooledLogCommandText = logCommandText;
++        Parameters = parameters;
++    }
++
++    // PROTOTYPE: text is either a string or a pooled buffer (or both once a string has been asked for).
++    private string? _commandText;
++    private string? _logCommandText;
++    private ProtoPooledCommandText? _pooledCommandText;
++    private ProtoPooledCommandText? _pooledLogCommandText;
++
++    private void ReturnPooledText()
++    {
++        _pooledCommandText?.Return();
++        _pooledCommandText = null;
++        _pooledLogCommandText?.Return();
++        _pooledLogCommandText = null;
++    }
++
+     /// <summary>
+     ///     Relational provider-specific dependencies for this service.
+     /// </summary>
+@@ -55,12 +82,20 @@ public class RelationalCommand : IRelationalCommand
+     /// <summary>
+     ///     Gets the command text to be executed.
+     /// </summary>
+-    public virtual string CommandText { get; private set; }
++    public virtual string CommandText
++    {
++        get => _commandText ??= _pooledCommandText?.ToString() ?? string.Empty;
++        private set => _commandText = value;
++    }
+ 
+     /// <summary>
+     ///     Gets the command text to be logged.
+     /// </summary>
+-    public virtual string LogCommandText { get; private set; }
++    public virtual string LogCommandText
++    {
++        get => _logCommandText ??= _pooledLogCommandText?.ToString() ?? CommandText;
++        private set => _logCommandText = value;
++    }
+ 
+     /// <summary>
+     ///     Gets the parameters for the command.
+@@ -832,7 +867,17 @@ public virtual RelationalDataReader ExecuteReader(RelationalCommandParameterObje
+             command = connection.DbConnection.CreateCommand();
+         }
+ 
+-        command.CommandText = CommandText;
++        // PROTOTYPE: pass pooled text to the provider as a span (copy semantics), so no string is created.
++        if (_commandText is null
++            && _pooledCommandText is not null
++            && command is System.Data.Common.Proto.ISpanCommandText spanCommand)
++        {
++            spanCommand.SetCommandText(_pooledCommandText.Span);
++        }
++        else
++        {
++            command.CommandText = CommandText;
++        }
+ 
+         if (connection.CurrentTransaction != null)
+         {
+@@ -905,8 +950,27 @@ protected virtual RelationalDataReader CreateRelationalDataReader()
+     /// <param name="commandTemplate">A template command from which the command text and parameters will be copied.</param>
+     public virtual void PopulateFrom(IRelationalCommandTemplate commandTemplate)
+     {
+-        CommandText = commandTemplate.CommandText;
+-        LogCommandText = commandTemplate.LogCommandText;
++        // PROTOTYPE: this rented command is being reused, so its previous pooled text (if any) goes back to the pool.
++        ReturnPooledText();
++        _commandText = null;
++        _logCommandText = null;
++
++        // A single-use template hands its pooled buffers over instead of turning them into strings. It isn't
++        // cached, so nothing else will read it.
++        if (commandTemplate is RelationalCommand { _pooledCommandText: not null, _commandText: null } single)
++        {
++            _pooledCommandText = single._pooledCommandText;
++            _pooledLogCommandText = single._pooledLogCommandText;
++            _logCommandText = single._logCommandText;
++            single._pooledCommandText = null;
++            single._pooledLogCommandText = null;
++        }
++        else
++        {
++            CommandText = commandTemplate.CommandText;
++            LogCommandText = commandTemplate.LogCommandText;
++        }
++
+         Parameters = commandTemplate.Parameters;
+     }
+ }
+diff --git a/src/EFCore.Relational/Storage/RelationalCommandBuilder.cs b/src/EFCore.Relational/Storage/RelationalCommandBuilder.cs
+index 4fbc4cd..ccc5777 100644
+--- a/src/EFCore.Relational/Storage/RelationalCommandBuilder.cs
++++ b/src/EFCore.Relational/Storage/RelationalCommandBuilder.cs
+@@ -42,6 +42,23 @@ public virtual IRelationalCommand Build()
+         return new RelationalCommand(Dependencies, commandText, logCommandText, Parameters);
+     }
+ 
++    /// <summary>
++    ///     PROTOTYPE (span CommandText): like <see cref="Build" />, for a command that is executed once and not cached.
++    ///     With PROTO_EF_SPAN=1 the command text (and the redacted log text, if any) go into pooled buffers instead of
++    ///     strings; the command passes the text to the provider as a span and builds strings only if something reads them.
++    /// </summary>
++    public virtual IRelationalCommand BuildForSingleUse()
++    {
++        if (!System.Data.Common.Proto.ProtoSwitches.EfSpanCommandText)
++        {
++            return Build();
++        }
++
++        var commandText = ProtoPooledCommandText.From(_commandTextBuilder);
++        var logCommandText = _logCommandTextBuilder is null ? null : ProtoPooledCommandText.From(_logCommandTextBuilder);
++        return new RelationalCommand(Dependencies, commandText, logCommandText, Parameters);
++    }
++
+     /// <summary>
+     ///     Gets the command text.
+     /// </summary>

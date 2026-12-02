@@ -93,6 +93,32 @@ Full write-up with tables: `../drafts/linq2db-multirowshelper-stringbuilder-issu
 - **Correctness:** linq2db's BulkCopy tests on SQLite.MS and SQLite.Classic (456 tests). Pristine 6.5.1, A only, and the full fork with A+B all fail the same 16, all of them `DateTimeRoundtrip_BulkCopyUtc` ActiveIssue (#2107) failures that depend on the time zone. The run also caught a prototype bug (lazy `LastQuery` on a disposed System.Data.SQLite command), now fixed.
 - Recommendation for linq2db: A now; B as a separate decision on retention policy.
 
+## EF Core: `.Contains` with a large list in Constant mode (added 2026-12-01)
+
+Where EF builds SQL per execution: `.Contains` on a local list in `ParameterTranslationMode.Constant` (also what `EF.Constant(list)` produces, and what EF does on SQL Server when a list exceeds the 2,100-parameter limit and JSON isn't available). The values are inlined as literals, so EF can't cache the SQL. Besides `CommandText`, EF builds a second, redacted `LogCommandText` (`IN (?, ?, …)`) whenever sensitive-data logging is off.
+
+Prototype (fork of dotnet/efcore v10.0.12, `src/EFCore.Relational`, switch `PROTO_EF_SPAN`):
+- Only for commands `RelationalCommandCache` won't cache: `QuerySqlGenerator.GetCommandForSingleUse` → `RelationalCommandBuilder.BuildForSingleUse` puts the command text and log text in `ArrayPool<char>` buffers instead of strings.
+- `RelationalCommand.CommandText` / `LogCommandText` are built lazily. `PopulateFrom` moves the buffers into the rented command; they go back to the pool on the next `PopulateFrom`.
+- `CreateDbCommand` passes the span to the provider through `SetCommandText`.
+
+Cached commands are unchanged. Microsoft.Data.Sqlite (same fork as above): `Dispose` now returns the pooled UTF-8 buffer without first building a string from span-set text. The unmodified EFCore.Sqlite package runs against both forks (delay-signed with the shipped public key so the assembly identity matches).
+
+Workload: `context.Items.AsNoTracking().Where(i => ids.Contains(i.Id)).ToList()`, Constant mode, 10,000-row in-memory SQLite table, real execution, no interceptor (an interceptor forces EF to build the log text). 100 of the ids exist, so each query returns 100 rows. BenchmarkDotNet ShortRun, in-process. Raw output: `bench-efcore/`.
+
+| ids (SQL size) | Packages | No-API (Sqlite pooled UTF-8) | **+ span CommandText (EF + Sqlite)** |
+|---|---|---|---|
+| 10,000 (59K chars) | 5.15 ms, 1.81 MB, Gen2 78 | 5.16 ms, 1.75 MB, Gen2 78 | **5.01 ms, 1.56 MB (−14%), Gen2 39 (−50%)** |
+| 50,000 (339K chars) | 27.4 ms, 8.64 MB, Gen2 656 | 27.0 ms, 8.30 MB, Gen2 531 | **29.5 ms, 7.35 MB (−15%), Gen2 219 (−67%)** |
+
+Gen2 = collections per 1,000 calls. Times are within ShortRun noise.
+
+What it shows:
+- With the API, **EF's SQL text no longer reaches the large object heap**: `CommandText`, `LogCommandText` and the provider's UTF-8 copy are all gone from the LOH traces (`check-*.txt`). Gen2 collections drop by half or more.
+- **What's left on the LOH is EF's own work, not the API's**: the `SqlExpression[]`/`object[]` arrays holding one `SqlConstantExpression` per value. EF could avoid those without any new API, e.g. by rendering constants straight from the values list.
+- Correctness: identical rows. EF's `--verify` output (all four collection modes, cached and uncached commands, with an interceptor so the string fallback runs too) is identical between the packages and the prototype. EF's own test suite wasn't run.
+- Small lists aren't affected in practice: EF's default `.Contains` (padded parameters) produces ~14K chars at 1,500 ids, and that string is ~2% of EF's cost (see `bench/EfContainsBenchmarks/RESULTS.md`). SaveChanges statements stay small (see `bench/EfSaveChangesBenchmarks/RESULTS.md`).
+
 ## Caveats
 - SQLite (in-memory and on-disk) and PostgreSQL in Docker on one Windows machine. PostgreSQL timings are dominated by container networking latency. On-disk SQLite, PostgreSQL (needs an Npgsql prototype) and SQL Server not measured.
 - Sync path only; upstream test suites not run (correctness: `--check-exec` inserts 1000 rows, SQL identical).

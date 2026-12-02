@@ -1,5 +1,5 @@
 diff --git a/src/Microsoft.Data.Sqlite.Core/SqliteCommand.cs b/src/Microsoft.Data.Sqlite.Core/SqliteCommand.cs
-index 01b3eed..26ed843 100644
+index 01b3eed..15c1807 100644
 --- a/src/Microsoft.Data.Sqlite.Core/SqliteCommand.cs
 +++ b/src/Microsoft.Data.Sqlite.Core/SqliteCommand.cs
 @@ -23,13 +23,22 @@ namespace Microsoft.Data.Sqlite;
@@ -132,21 +132,24 @@ index 01b3eed..26ed843 100644
          }
      }
  
-@@ -220,6 +311,13 @@ protected override void Dispose(bool disposing)
+@@ -220,6 +311,16 @@ protected override void Dispose(bool disposing)
          if (disposing)
          {
              _connection?.RemoveCommand(this);
 +
-+            // PROTOTYPE: hand the pooled UTF-8 buffer back, keeping the string form readable after dispose.
++            // PROTOTYPE: hand the pooled UTF-8 buffer back without building a string first. Text that was set via
++            // SetCommandText(span) and never read isn't readable after Dispose (CommandText returns ""): materializing
++            // it here would allocate the very string the span API avoids, on every query for callers that dispose
++            // their command per execution (EF Core, Dapper). String-set text is unaffected.
 +            if (_utf8Sql != null)
 +            {
-+                _commandText ??= Encoding.UTF8.GetString(_utf8Sql, 0, _utf8Length);
++                _commandText ??= string.Empty;
 +                ReleaseUtf8();
 +            }
          }
  
          base.Dispose(disposing);
-@@ -465,9 +563,35 @@ private IEnumerable<(sqlite3_stmt Statement, int ParamCount)> PrepareAndEnumerat
+@@ -465,9 +566,35 @@ private IEnumerable<(sqlite3_stmt Statement, int ParamCount)> PrepareAndEnumerat
      {
          DisposePreparedStatements(disposing: false);
  
@@ -185,7 +188,7 @@ index 01b3eed..26ed843 100644
  
          var totalElapsedTime = TimeSpan.Zero;
          int rc;
-@@ -478,7 +602,7 @@ private IEnumerable<(sqlite3_stmt Statement, int ParamCount)> PrepareAndEnumerat
+@@ -478,7 +605,7 @@ private IEnumerable<(sqlite3_stmt Statement, int ParamCount)> PrepareAndEnumerat
              var timer = SharedStopwatch.StartNew();
  
              ReadOnlySpan<byte> tail;
@@ -194,7 +197,7 @@ index 01b3eed..26ed843 100644
              {
                  if (CommandTimeout != 0
                      && (totalElapsedTime + timer.Elapsed).TotalMilliseconds >= CommandTimeout * 1000L)
-@@ -490,7 +614,7 @@ private IEnumerable<(sqlite3_stmt Statement, int ParamCount)> PrepareAndEnumerat
+@@ -490,7 +617,7 @@ private IEnumerable<(sqlite3_stmt Statement, int ParamCount)> PrepareAndEnumerat
              }
  
              totalElapsedTime += timer.Elapsed;

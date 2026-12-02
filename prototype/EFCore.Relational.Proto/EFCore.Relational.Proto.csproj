@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    PROTOTYPE ONLY. Builds Microsoft.EntityFrameworkCore.Relational v10.0.12 from ../efcore-sqlite
+    (dotnet/efcore at tag v10.0.12, branch proto/span-commandtext) with the same assembly name and version, so the
+    EFCore.Sqlite package loads it in place of the package's copy. The source changes are in that clone's git history.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Microsoft.EntityFrameworkCore.Relational</AssemblyName>
+    <RootNamespace>Microsoft.EntityFrameworkCore</RootNamespace>
+    <AssemblyVersion>10.0.12.0</AssemblyVersion>
+    <FileVersion>10.0.12.0</FileVersion>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
+    <NoWarn>$(NoWarn);CS1591;EF9100;EF9002;EF9101;EF1001;CS0618;CS8632</NoWarn>
+    <IsPackable>false</IsPackable>
+    <RunAnalyzers>false</RunAnalyzers>
+    <SourceRoot>..\efcore-sqlite\src\EFCore.Relational\</SourceRoot>
+    <SharedRoot>..\efcore-sqlite\src\Shared\</SharedRoot>
+  </PropertyGroup>
+
+  <!-- Delay-signed with the public key of the shipped EF/Microsoft.Data.Sqlite assemblies (extracted from the NuGet
+       package's DLL; public key only), so the assembly identity (PublicKeyToken adb9793829ddae60) matches what the
+       unmodified EFCore.Sqlite package was compiled against. .NET doesn't verify strong-name signatures at load time. -->
+  <PropertyGroup>
+    <SignAssembly>true</SignAssembly>
+    <DelaySign>true</DelaySign>
+    <AssemblyOriginatorKeyFile>..\keys\efcore-adb9793829ddae60.publickey</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+
+
+  <ItemGroup>
+    <Using Include="System.Data.Common" />
+    <Using Include="System.Diagnostics" />
+    <Using Include="System.Linq.Expressions" />
+    <Using Include="System.Reflection" />
+    <Using Include="Microsoft.EntityFrameworkCore" />
+    <Using Include="Microsoft.EntityFrameworkCore.ChangeTracking" />
+    <Using Include="Microsoft.EntityFrameworkCore.Diagnostics" />
+    <Using Include="Microsoft.EntityFrameworkCore.Design" />
+    <Using Include="Microsoft.EntityFrameworkCore.Infrastructure" />
+    <Using Include="Microsoft.EntityFrameworkCore.Metadata" />
+    <Using Include="Microsoft.EntityFrameworkCore.Metadata.Builders" />
+    <Using Include="Microsoft.EntityFrameworkCore.Metadata.Conventions" />
+    <Using Include="Microsoft.EntityFrameworkCore.Metadata.Conventions.Infrastructure" />
+    <Using Include="Microsoft.EntityFrameworkCore.Migrations" />
+    <Using Include="Microsoft.EntityFrameworkCore.Migrations.Operations" />
+    <Using Include="Microsoft.EntityFrameworkCore.Query" />
+    <Using Include="Microsoft.EntityFrameworkCore.Scaffolding" />
+    <Using Include="Microsoft.EntityFrameworkCore.Storage" />
+    <Using Include="Microsoft.EntityFrameworkCore.Storage.ValueConversion" />
+    <Using Include="Microsoft.EntityFrameworkCore.Update" />
+    <Using Include="Microsoft.EntityFrameworkCore.ValueGeneration" />
+    <Using Include="Microsoft.EntityFrameworkCore.Utilities" />
+    <Using Include="Microsoft.Extensions.Logging" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(SourceRoot)**\*.cs" Exclude="$(SourceRoot)Properties\InternalsVisibleTo.cs;$(SourceRoot)obj\**;$(SourceRoot)bin\**" />
+    <Compile Include="$(SharedRoot)*.cs" />
+    <EmbeddedResource Include="$(SourceRoot)Properties\RelationalStrings.resx" LogicalName="Microsoft.EntityFrameworkCore.Properties.RelationalStrings.resources" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.0" />
+    <ProjectReference Include="..\CommandTextShim\CommandTextShim.csproj" />
+  </ItemGroup>
+
+</Project>

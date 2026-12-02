@@ -38,8 +38,14 @@ public static class ProtoSwitches
     /// </summary>
     public static readonly bool Linq2DbLazyReset = Read("PROTO_L2D_LAZYRESET");
 
+    /// <summary>
+    /// <c>PROTO_EF_SPAN=1</c>: EF Core renders SQL for commands it won't cache (literal IN lists, Constant mode) into
+    /// pooled buffers and passes it via <see cref="ISpanCommandText"/>; CommandText/LogCommandText become lazy.
+    /// </summary>
+    public static readonly bool EfSpanCommandText = Read("PROTO_EF_SPAN");
+
     private static bool Read(string name) => Environment.GetEnvironmentVariable(name) == "1";
 
     public static string Describe()
-        => $"sqlitePool={SqlitePooledUtf8} l2dBuilder={Linq2DbPooledBuilder} span={SpanCommandText} npgsqlParse={NpgsqlSkipParserCopy} l2dLazyReset={Linq2DbLazyReset}";
+        => $"sqlitePool={SqlitePooledUtf8} l2dBuilder={Linq2DbPooledBuilder} span={SpanCommandText} npgsqlParse={NpgsqlSkipParserCopy} l2dLazyReset={Linq2DbLazyReset} efSpan={EfSpanCommandText}";
 }

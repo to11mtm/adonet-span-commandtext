@@ -1,6 +1,18 @@
 using BenchmarkDotNet.Running;
 using EfContainsBenchmarks;
 
+if (args.Contains("--check-large-real"))
+{
+    LargeContainsReal.Check();
+    return;
+}
+
+if (args.Contains("--trace-large"))
+{
+    LargeContains.Trace();
+    return;
+}
+
 if (args.Contains("--verify"))
 {
     Verify();

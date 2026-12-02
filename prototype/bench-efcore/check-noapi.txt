@@ -1,0 +1,60 @@
+Build: PROTOTYPE forks (sqlitePool=True l2dBuilder=False span=False npgsqlParse=False l2dLazyReset=False efSpan=False)
+10000 ids: rows=100, first=1, last=100, sum(Value)=35350
+=== EF Contains Constant 10000 ids, real execution, no interceptor: 300 calls, 1787.2 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   24%  SOH     431.1    1164  System.String
+   18%  SOH     314.2     913  Microsoft.EntityFrameworkCore.Query.SqlExpressions.SqlConstantExpression
+   13%  SOH     233.8     585  Microsoft.EntityFrameworkCore.Query.SqlExpressions.SqlExpression[]
+   12%  SOH     209.9     610  System.Int32
+    9%  SOH     163.9     480  System.Char[]
+    8%  LOH     135.2     300  System.String
+    7%  LOH     127.0     300  Microsoft.EntityFrameworkCore.Query.SqlExpressions.SqlExpression[]
+    7%  SOH     117.8     301  System.Object[]
+    3%  SOH      47.7     138  System.Text.StringBuilder
+    0%  SOH       1.1       3  System.UInt16
+    0%  SOH       1.0       3  System.UInt32
+    0%  SOH       0.7       2  System.Threading.ExecutionContext
+    0%  SOH       0.7       2  OneElementAsyncLocalValueMap
+    0%  SOH       0.7       2  System.UInt64
+    0%  SOH       0.7       2  MoreEventInfo
+  LOH objects that tipped a sample (size  count):
+       131,128 bytes x 294
+       139,576 bytes x 281
+       139,552 bytes x 19
+       131,104 bytes x 6
+  GCs (generation, reason  count):
+    gen0 AllocSmall           1  (3.3 per 1000 calls)
+    gen1 AllocSmall          24  (80.0 per 1000 calls)
+    gen2 AllocLarge          24  (80.0 per 1000 calls)
+
+50000 ids: rows=100, first=1, last=100, sum(Value)=35350
+=== EF Contains Constant 50000 ids, real execution, no interceptor: 60 calls, 8499.0 KB allocated per call (exact)
+ Share Heap  ~KB/call Samples  Type
+   26%  SOH    2223.4    1290  Microsoft.EntityFrameworkCore.Query.SqlExpressions.SqlConstantExpression
+   16%  SOH    1392.5     808  System.String
+   14%  SOH    1179.0     685  System.Int32
+   11%  LOH     968.5     120  System.String
+   10%  LOH     888.9     180  Microsoft.EntityFrameworkCore.Query.SqlExpressions.SqlExpression[]
+    9%  SOH     770.8     436  System.Char[]
+    5%  SOH     421.8     245  System.Text.StringBuilder
+    5%  LOH     387.5      60  System.Object[]
+    2%  SOH     199.6      94  Microsoft.EntityFrameworkCore.Query.SqlExpressions.SqlExpression[]
+    0%  SOH      12.0       7  EfContainsBenchmarks.Item[]
+    0%  SOH       8.5       5  System.Object[]
+    0%  SOH       5.3       3  Microsoft.EntityFrameworkCore.Storage.RelationalCommand
+    0%  SOH       5.1       3  OneElementAsyncLocalValueMap
+    0%  SOH       5.0       3  SQLitePCL.sqlite3_stmt
+    0%  SOH       3.5       2  System.Reflection.RuntimeMethodInfo
+  LOH objects that tipped a sample (size  count):
+       262,200 bytes x 58
+       131,128 bytes x 58
+       400,056 bytes x 53
+       524,344 bytes x 52
+       699,576 bytes x 31
+       300,192 bytes x 31
+  GCs (generation, reason  count):
+    gen0 AllocSmall           1  (16.7 per 1000 calls)
+    gen1 AllocSmall          22  (366.7 per 1000 calls)
+    gen2 AllocLarge          23  (383.3 per 1000 calls)
+    gen2 AllocSmall           8  (133.3 per 1000 calls)
+

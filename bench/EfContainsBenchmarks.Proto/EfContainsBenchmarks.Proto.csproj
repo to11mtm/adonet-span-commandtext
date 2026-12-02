@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The same benchmark sources as ../EfContainsBenchmarks, built against the prototype forks:
+      ../../prototype/EFCore.Relational.Proto       Microsoft.EntityFrameworkCore.Relational v10.0.12 + span CommandText patch
+      ../../prototype/Microsoft.Data.Sqlite.Proto   Microsoft.Data.Sqlite v10.0.12 + span CommandText patch
+      ../../prototype/CommandTextShim               stand-in for the proposed DbCommand.SetCommandText(ReadOnlySpan<char>)
+    The EF Sqlite provider itself is the unmodified NuGet package; its copies of Relational and Microsoft.Data.Sqlite are
+    excluded so it binds to the forks (same assembly names and versions). Switches: PROTO_SQLITE_POOL, PROTO_EF_SPAN.
+    With none set, this build behaves like the packages. Run BenchmarkDotNet in-process (-i) so the switches apply.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Optimize>true</Optimize>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>EfContainsBenchmarks</RootNamespace>
+    <DefineConstants>$(DefineConstants);PROTOTYPE</DefineConstants>
+    <NoWarn>$(NoWarn);NU1608</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\EfContainsBenchmarks\*.cs" />
+    <Compile Include="..\Linq2DbBenchmarks\AllocationTrace.cs" Link="AllocationTrace.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="10.0.12" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.12" />
+    <!-- Keep the packages in the graph (for their dependencies) but don't use their assemblies. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.12" ExcludeAssets="compile;runtime" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.12" ExcludeAssets="compile;runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\prototype\EFCore.Relational.Proto\EFCore.Relational.Proto.csproj" />
+    <ProjectReference Include="..\..\prototype\Microsoft.Data.Sqlite.Proto\Microsoft.Data.Sqlite.Proto.csproj" />
+    <ProjectReference Include="..\..\prototype\CommandTextShim\CommandTextShim.csproj" />
+  </ItemGroup>
+
+</Project>
