@@ -63,3 +63,6 @@ PROTO_SQLITE_POOL=1 PROTO_L2D_BUILDER=1 PROTO_L2D_LAZYRESET=1 PROTO_SPAN=1 \
 ```
 
 `--check-exec` verifies rows and SQL. BenchmarkDotNet runs must be in-process (`-i`) for the switches to apply. PostgreSQL runs need a database, set through `ADONET_PROTO_PG` (see `prototype/README.md`).
+
+> [!NOTE]
+> This repository (prototype forks, benchmarks and write-ups) was produced with AI assistance (Claude Code). The numbers come from the benchmark runs recorded here.
