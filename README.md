@@ -38,7 +38,17 @@ The forks reference `prototype/CommandTextShim` by relative path, so they build 
 | `prototype/efcore-sqlite` | dotnet/efcore @ v10.0.12 (only `src/Microsoft.Data.Sqlite.Core` is used) | `proto/span-commandtext` |
 | `prototype/npgsql` | npgsql/npgsql @ v10.0.3 | `proto/span-commandtext` |
 
-Fork URLs: FORK_URLS_PLACEHOLDER
+Fork branches:
+
+- linq2db: https://github.com/to11mtm/linq2db/tree/proto/span-commandtext ([diff vs v6.5.1](https://github.com/linq2db/linq2db/compare/v6.5.1...to11mtm:linq2db:proto/span-commandtext)); option A only: https://github.com/to11mtm/linq2db/tree/proto/lazy-reset-only ([diff](https://github.com/linq2db/linq2db/compare/v6.5.1...to11mtm:linq2db:proto/lazy-reset-only))
+- Microsoft.Data.Sqlite: https://github.com/to11mtm/efcore/tree/proto/span-commandtext ([diff vs v10.0.12](https://github.com/dotnet/efcore/compare/v10.0.12...to11mtm:efcore:proto/span-commandtext))
+- Npgsql: https://github.com/to11mtm/npgsql/tree/proto/span-commandtext ([diff vs v10.0.3](https://github.com/npgsql/npgsql/compare/v10.0.3...to11mtm:npgsql:proto/span-commandtext))
+
+```
+git clone -b proto/span-commandtext https://github.com/to11mtm/linq2db.git prototype/linq2db
+git clone -b proto/span-commandtext --filter=blob:none https://github.com/to11mtm/efcore.git prototype/efcore-sqlite
+git clone -b proto/span-commandtext https://github.com/to11mtm/npgsql.git prototype/npgsql
+```
 
 Without the forks, apply `prototype/patches/*.patch` to the upstream tags instead.
 
